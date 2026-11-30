@@ -1,0 +1,177 @@
+// Common thinking patterns (based on CBT "cognitive distortions")
+export const patternIndicators = [
+  {
+    label: "All-or-Nothing Thinking",
+    keywords: [
+      "completely",
+      "always",
+      "never",
+      "totally",
+      "everything",
+      "nothing",
+      "ruined",
+    ],
+    description:
+      "Seeing things as total success or total failure, with nothing in between.",
+    tip: "Look for the middle ground. What went partly right?",
+  },
+  {
+    label: "Overgeneralising",
+    keywords: [
+      "every time",
+      "this always happens",
+      "nothing ever",
+      "everyone always",
+      "it's always me",
+    ],
+    description:
+      "Treating one hard moment as proof that it will always be this way.",
+    tip: "Name the one situation, not the pattern. Can you think of a time it went differently?",
+  },
+  {
+    label: "Catastrophising",
+    keywords: [
+      "what if",
+      "worst",
+      "disaster",
+      "end of the world",
+      "can't cope",
+      "falling apart",
+    ],
+    description: "Jumping to the worst possible outcome.",
+    tip: "Ask what's most likely to happen, not what's worst.",
+  },
+  {
+    label: "Fortune Telling",
+    keywords: [
+      "going to fail",
+      "will fail",
+      "won't work",
+      "never going to",
+      "it'll go wrong",
+    ],
+    description: "Predicting a bad outcome as if it's already certain.",
+    tip: "The future isn't written yet. What's one thing within your control today?",
+  },
+  {
+    label: "Mind Reading",
+    keywords: [
+      "they think",
+      "they probably",
+      "judging me",
+      "hates me",
+      "doesn't like me",
+      "don't want me",
+    ],
+    description: "Assuming you know what others are thinking about you.",
+    tip: "What evidence do you actually have? Could you gently ask them?",
+  },
+  {
+    label: "Emotional Reasoning",
+    keywords: [
+      "i feel like a",
+      "i feel like i'm",
+      "feels like i'm",
+      "i just know",
+      "i feel so stupid",
+    ],
+    description: "Treating a feeling as proof that something is true.",
+    tip: "Feelings are real, but they aren't facts. What would you tell yourself on a calmer day?",
+  },
+  {
+    label: "Discounting the Positive",
+    keywords: [
+      "doesn't count",
+      "just luck",
+      "anyone could have",
+      "only because",
+      "wasn't a big deal",
+    ],
+    description: "Brushing off good things as if they don't matter.",
+    tip: "Let the win count. Write it down as one of today's wins.",
+  },
+  {
+    label: "Should Statements",
+    keywords: ["should", "shouldn't", "must", "have to", "ought to"],
+    description:
+      "Holding yourself to rigid rules that leave no room for grace.",
+    tip: "Try swapping 'I have to' for 'I get to'. What's one part of this you can be thankful for?",
+  },
+  {
+    label: "Harsh Self-Labelling",
+    keywords: [
+      "i'm stupid",
+      "i'm useless",
+      "i'm a failure",
+      "worthless",
+      "not good enough",
+      "i'm an idiot",
+    ],
+    description: "Defining your whole self by one mistake or moment.",
+    tip: "You made a mistake. You are not a mistake. Speak to yourself as you would a friend.",
+  },
+  {
+    label: "Personalising Blame",
+    keywords: [
+      "my fault",
+      "because of me",
+      "i ruined",
+      "i let everyone down",
+      "let them down",
+    ],
+    description:
+      "Taking responsibility for things that weren't fully in your control.",
+    tip: "List everything that played a part. How much was really yours to carry?",
+  },
+  {
+    label: "Comparison",
+    keywords: [
+      "everyone else",
+      "behind everyone",
+      "better than me",
+      "my age",
+      "compared to",
+    ],
+    description: "Measuring your journey against someone else's.",
+    tip: "Compare yourself with where you were, not with where others are.",
+  },
+  {
+    label: "Overwhelmed Schedule Loops",
+    keywords: [
+      "busy",
+      "schedule",
+      "workload",
+      "deadlines",
+      "too much",
+      "overwhelmed",
+      "pressure",
+    ],
+    description: "Feeling buried by everything that needs doing.",
+    tip: "Pick one small next step. You don't have to carry the whole list at once.",
+  },
+  {
+    label: "Isolation Mindsets",
+    keywords: [
+      "alone",
+      "nobody",
+      "isolated",
+      "no one",
+      "by myself",
+      "on my own",
+    ],
+    description: "Believing you're on your own and no one is there for you.",
+    tip: "Is there one person you could reach out to today, even with a short message?",
+  },
+  {
+    label: "Spiritual Distance",
+    keywords: [
+      "god doesn't care",
+      "god has forgotten",
+      "too far gone",
+      "can't be forgiven",
+      "god is distant",
+    ],
+    description: "Feeling far from God, or beyond His reach.",
+    tip: "Feeling distant doesn't mean He is. Revisit a promise that has anchored you before.",
+  },
+];

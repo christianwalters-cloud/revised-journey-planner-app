@@ -1,4 +1,8 @@
-export default function RenewedThoughtsCard({ monthlyClarity }) {
+export default function RenewedThoughtsCard({
+  monthlyClarity,
+  topFriendThemes = [],
+  topBiblicalThemes = [],
+}) {
   const standardThoughts = monthlyClarity.filter(
     (item) => item.entry_type !== "high_pressure",
   );
@@ -51,6 +55,32 @@ export default function RenewedThoughtsCard({ monthlyClarity }) {
           </li>
         )}
       </ul>
+
+      {topFriendThemes.length > 0 && (
+        <div className="theme-section">
+          <h4 className="theme-heading">Words you'd say to a friend</h4>
+          <ul className="overview-list">
+            {topFriendThemes.map((item) => (
+              <li key={item.word} className="overview-item">
+                "{item.word}" <span className="theme-count">({item.count}×)</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {topBiblicalThemes.length > 0 && (
+        <div className="theme-section">
+          <h4 className="theme-heading">Truths you kept coming back to</h4>
+          <ul className="overview-list">
+            {topBiblicalThemes.map((item) => (
+              <li key={item.word} className="overview-item">
+                "{item.word}" <span className="theme-count">({item.count}×)</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }

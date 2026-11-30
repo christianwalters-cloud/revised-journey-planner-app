@@ -145,3 +145,28 @@
   font-size: 0.95rem;
   padding: 0.5rem 0;
 }
+.pattern-item {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.4rem;
+}
+
+.pattern-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.pattern-description {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.pattern-tip {
+  margin: 0;
+  font-size: 0.9rem;
+  font-style: italic;
+  color: var(--text-main);
+}

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import supabase from "../../supabase-client";
 import { useAuth } from "../context/AuthContext";
@@ -14,15 +14,18 @@ import BiblicalTruthStep from "../components/clarity-components/BiblicalTruthSte
 import EntryTypeToggle from "../components/clarity-components/EntryTypeToggle";
 import PressureCheckStep from "../components/clarity-components/PressureCheckStep";
 
+//Helpful Links text analyzer
+import { analyzeThoughtForLinks } from "../components/HelpfulLinksFilter";
+
 import "../css/ClarityCorner.css";
 
 export default function ClarityCorner() {
   const navigate = useNavigate();
   const { user } = useAuth();
+
   const [currentStep, setCurrentStep] = useState("dump");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [srAnnouncement, setSrAnnouncement] = useState("");
-
   const [entryType, setEntryType] = useState("standard");
   const [circumstancePressure, setCircumstancePressure] = useState("");
   const [rawThought, setRawThought] = useState("");
@@ -32,7 +35,12 @@ export default function ClarityCorner() {
   const [friendPerspective, setFriendPerspective] = useState("");
   const [biblicalTruth, setBiblicalTruth] = useState("");
 
-  const handleFinalSubmit = async (finalBiblicalText) => {
+  const { isCrisis, links } = useMemo(
+    () => analyzeThoughtForLinks(rawThought),
+    [rawThought],
+  );
+
+  const handleFinalSubmit = async (finalBiblicalText, goHome = true) => {
     setIsSubmitting(true);
     let currentUserId = user?.id;
     if (!currentUserId) {
@@ -65,14 +73,22 @@ export default function ClarityCorner() {
     ]);
 
     setIsSubmitting(false);
-    if (error) alert("Database error. Returning home.");
-    else navigate("/");
+    if (error) alert("Couldn't save your entry. Please try again.");
+    else if (goHome === true) {
+      navigate("/");
+    }
   };
 
   const handleStepChange = (nextStep, announcement) => {
     setCurrentStep(nextStep);
     setSrAnnouncement(announcement);
   };
+
+  const handleReset = () => {
+  setRawThought("");
+  setCircumstancePressure("");
+  handleStepChange("dump", "Ready for a new thought.");
+};
 
   return (
     <main className="goals-container clarity-corner-page">
@@ -92,12 +108,15 @@ export default function ClarityCorner() {
             <ThoughtDumpStep
               value={rawThought}
               onSave={setRawThought}
-              onNext={() =>
-                handleStepChange(
-                  entryType === "high_pressure" ? "pressure-check" : "check",
-                  "Next Step.",
-                )
-              }
+              isSubmitting={isSubmitting}
+              onNext={async () => {
+                if (entryType === "high_pressure") {
+                  await handleFinalSubmit("", false);
+                  handleStepChange("pressure-check", "Helpful resources.");
+                } else {
+                  handleStepChange("check", "Next Step.");
+                }
+              }}
             />
             <EntryTypeToggle entryType={entryType} onToggle={setEntryType} />
           </div>
@@ -105,10 +124,9 @@ export default function ClarityCorner() {
 
         {currentStep === "pressure-check" && (
           <PressureCheckStep
-            value={circumstancePressure}
-            onSave={setCircumstancePressure}
-            onNext={() => handleStepChange("truth", "Sanctuary Anchor.")}
-            onBack={() => handleStepChange("dump", "Back.")}
+            links={links}
+            isCrisis={isCrisis}
+            onReset={handleReset}
           />
         )}
 
@@ -123,6 +141,8 @@ export default function ClarityCorner() {
         {currentStep === "for" && (
           <EvidenceStep
             title="3. Evidence FOR"
+            desc="Facts that support this thought"
+            placeholder="e.g., I did miss one deadline this week..."
             value={evidenceFor}
             onSave={setEvidenceFor}
             onNext={() => handleStepChange("against", "Evidence Against.")}
@@ -132,6 +152,8 @@ export default function ClarityCorner() {
         {currentStep === "against" && (
           <EvidenceStep
             title="4. Evidence AGAINST"
+            desc="Facts that oppose this thought"
+            placeholder="e.g., I've met every other deadline this month and my manager thanked me..."
             value={evidenceAgainst}
             onSave={setEvidenceAgainst}
             onNext={() => handleStepChange("friend", "Best Friend Test.")}

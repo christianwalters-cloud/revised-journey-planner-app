@@ -14,6 +14,10 @@ export default function CognitivePatternsCard({ topStruggles }) {
               Detected pattern of <strong>"{pattern.word}"</strong>
             </span>
             <span className="pattern-badge">{pattern.count}x</span>
+            {pattern.description && (
+              <p className="pattern-description">{pattern.description}</p>
+            )}
+            {pattern.tip && <p className="pattern-tip">💡 {pattern.tip}</p>}
           </li>
         ))}
         {topStruggles.length === 0 && (

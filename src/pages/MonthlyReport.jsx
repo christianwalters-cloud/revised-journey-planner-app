@@ -6,9 +6,11 @@ import {
   extractBigWins,
   calculateTopFriendPerspectives,
   calculateTopBiblicalTruths,
+  calculateTopSuggestedVideos,
 } from "../Utils/TextAnalyzer";
 
 // 🚀 Sub-components imported cleanly
+import TopResourcesCard from "../components/report-components/TopResourcesCard";
 import AchievementCard from "../components/report-components/AchievementCard";
 import RenewedThoughtsCard from "../components/report-components/RenewedThoughtsCard";
 import CognitivePatternsCard from "../components/report-components/CognitivePatternsCard";
@@ -26,6 +28,7 @@ export default function MonthlyReport() {
   const [topFriendThemes, setTopFriendThemes] = useState([]);
   const [topBiblicalThemes, setTopBiblicalThemes] = useState([]);
   const [pressureSpirals, setPressureSpirals] = useState([]);
+  const [monthlyTopVideos, setMonthlyTopVideos] = useState([]);
   const [showFullHistory, setShowFullHistory] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -63,19 +66,24 @@ export default function MonthlyReport() {
       if (clarity || struggles) {
         const validStruggles = struggles || [];
         const validClarity = clarity || [];
+
         setMonthlyStruggles(validStruggles);
         setMonthlyClarity(validClarity);
+
         const standardClarityLogs = validClarity.filter(
           (item) => item.entry_type !== "high_pressure",
         );
-        setPressureSpirals(
-          validClarity.filter((item) => item.entry_type === "high_pressure"),
+        const spirals = validClarity.filter(
+          (item) => item.entry_type === "high_pressure",
         );
+
+        setPressureSpirals(spirals);
+        setMonthlyTopVideos(calculateTopSuggestedVideos(spirals, 3));
         setTopStruggles(
           calculateTopPatterns(validStruggles, standardClarityLogs),
         );
         setTopFriendThemes(calculateTopFriendPerspectives(standardClarityLogs));
-        setTopBiblicalThemes(calculateTopBiblicalTruths(validClarity));
+        setTopBiblicalThemes(calculateTopBiblicalTruths(standardClarityLogs));
       }
       setIsLoading(false);
     };
@@ -99,9 +107,14 @@ export default function MonthlyReport() {
 
       <section className="display-card-wrapper monthly-card-body">
         <AchievementCard bigWins={bigWins} />
-        <RenewedThoughtsCard monthlyClarity={monthlyClarity} />
+       <RenewedThoughtsCard
+          monthlyClarity={monthlyClarity}
+          topFriendThemes={topFriendThemes}
+          topBiblicalThemes={topBiblicalThemes}
+        />
         <CognitivePatternsCard topStruggles={topStruggles} />
         <SystemOverloadCard pressureSpirals={pressureSpirals} />
+        <TopResourcesCard topVideos={monthlyTopVideos} />
 
         {/* 🗂️ Detailed Historical Log */}
         <div className="history-toggle-section">

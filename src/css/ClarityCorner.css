@@ -186,3 +186,114 @@ input.routine-large-frame-input.spiral-focus:focus {
     transform: translateY(0);
   }
 }
+
+/* ==========================================================================
+   6. HELPFUL RESOURCES: VIDEO CARDS (Pressure Check Step)
+   ========================================================================== */
+.video-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1rem;
+  width: 100%;
+}
+
+.video-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  color: var(--text-main);
+  text-decoration: none;
+  transition:
+    transform 0.15s ease,
+    border-color 0.2s ease;
+}
+
+.video-card img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.video-card span {
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.video-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-unlocked, #007acc);
+}
+
+.video-card:focus-visible {
+  outline: 3px solid var(--color-unlocked, #007acc);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   7. HELPLINE PANELS
+   ========================================================================== */
+.helpline-panel {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 1.25rem;
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+}
+
+.helpline-panel h4 {
+  margin: 0 0 0.75rem;
+  font-size: 1.05rem;
+  color: var(--text-main);
+  text-align: left;
+}
+
+.helpline-panel ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.helpline-panel a {
+  color: var(--color-unlocked, #007acc);
+  font-weight: 600;
+}
+
+.helpline-number {
+  margin: 0.2rem 0 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+/* Crisis version: stands out, but stays calm */
+.helpline-panel.prominent {
+  border: 2px solid #ef4444;
+  background-color: rgba(239, 68, 68, 0.06);
+}
+
+.helpline-panel.prominent h4 {
+  font-size: 1.2rem;
+}
+
+.dark-mode .helpline-panel.prominent {
+  background-color: rgba(239, 68, 68, 0.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .video-card {
+    transition: none;
+  }
+  .video-card:hover {
+    transform: none;
+  }
+}

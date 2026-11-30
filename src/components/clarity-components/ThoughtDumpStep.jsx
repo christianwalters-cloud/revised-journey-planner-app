@@ -1,4 +1,4 @@
-export default function ThoughtDumpStep({ value, onSave, onNext }) {
+export default function ThoughtDumpStep({ value, onSave, onNext, isSubmitting }) {
   return (
     <div className="step-fade-wrapper">
       <div className="reflections-section">
@@ -29,10 +29,10 @@ export default function ThoughtDumpStep({ value, onSave, onNext }) {
             color: "#ffffff",
             padding: "12px 32px",
           }}
-          disabled={!value.trim()}
+          disabled={isSubmitting || !value.trim()}
           onClick={onNext}
         >
-          Continue →
+          {isSubmitting ? "Saving..." : "Continue →"}
         </button>
       </div>
     </div>

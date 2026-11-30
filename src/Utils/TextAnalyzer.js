@@ -1,3 +1,5 @@
+import { analyzeThoughtForLinks } from "../components/HelpfulLinksFilter";
+import { patternIndicators } from "./ThinkingPatterns";
 // Text analyzer for the monthly report
 export function calculateTopPatterns(struggleArray, clarityArray = []) {
   const combinedTextItems = [];
@@ -18,43 +20,38 @@ export function calculateTopPatterns(struggleArray, clarityArray = []) {
 
   const frequencyMap = {};
 
-  // Labels for diffrent patterns of thinking
-  const patternIndicators = [
-    {
-      label: "All-or-Nothing Thinking",
-      keywords: ["completely", "always", "never", "ruin", "totally", "fail"],
-    },
-    {
-      label: "Overwhelmed Schedule Loops",
-      keywords: [
-        "busy",
-        "schedule",
-        "workload",
-        "calendar",
-        "deadlines",
-        "too much",
-      ],
-    },
-    {
-      label: "Isolation Mindsets",
-      keywords: ["alone", "myself", "nobody", "isolated"],
-    },
-  ];
+  // Matches whole words/phrases only, so "should" doesn't match "shoulder"
+  const containsPhrase = (text, phrase) => {
+    const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp(`\\b${escaped}\\b`, "i").test(text);
+  };
 
   combinedTextItems.forEach((text) => {
-    const textLower = text.toLowerCase();
+    // Phones often type curly apostrophes (’), so swap them for straight ones
+    const normalised = text.replace(/[’‘]/g, "'");
+
     patternIndicators.forEach((indicator) => {
-      indicator.keywords.forEach((keyword) => {
-        if (textLower.includes(keyword)) {
-          frequencyMap[indicator.label] =
-            (frequencyMap[indicator.label] || 0) + 1;
-        }
-      });
+      if (
+        indicator.keywords.some((keyword) =>
+          containsPhrase(normalised, keyword),
+        )
+      ) {
+        frequencyMap[indicator.label] =
+          (frequencyMap[indicator.label] || 0) + 1;
+      }
     });
   });
 
   return Object.keys(frequencyMap)
-    .map((word) => ({ word: word, count: frequencyMap[word] }))
+    .map((label) => {
+      const indicator = patternIndicators.find((p) => p.label === label);
+      return {
+        word: label,
+        count: frequencyMap[label],
+        description: indicator.description,
+        tip: indicator.tip,
+      };
+    })
     .sort((a, b) => b.count - a.count)
     .slice(0, 3);
 }
@@ -100,10 +97,11 @@ export function extractBigWins(winsArray) {
 
   const scoredWins = winsArray.map((win) => {
     let score = 0;
-    const textLower = win.win_text.toLowerCase();
+    const text = win.win_text || "";
+    const textLower = text.toLowerCase();
 
-    if (win.win_text.length > 45) score += 2;
-    if (win.win_text.length > 80) score += 3;
+    if (text.length > 45) score += 2;
+    if (text.length > 80) score += 3;
 
     premiumWinKeywords.forEach((keyword) => {
       if (textLower.includes(keyword)) {
@@ -119,6 +117,30 @@ export function extractBigWins(winsArray) {
   return scoredWins.sort((a, b) => b.finalScore - a.finalScore).slice(0, 3);
 }
 
+// 🎥 Extracts the most frequently triggered grounding videos from high-pressure logs
+export function calculateTopSuggestedVideos(pressureLogs, limit = 3) {
+  if (!pressureLogs || pressureLogs.length === 0) return [];
+  const counts = new Map();
+
+  pressureLogs.forEach((entry) => {
+    const { isCrisis, links } = analyzeThoughtForLinks(entry.raw_thought);
+    if (isCrisis) return;
+
+    links.forEach((link) => {
+      const existing = counts.get(link.url);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        counts.set(link.url, { ...link, count: 1 });
+      }
+    });
+  });
+
+  return Array.from(counts.values())
+    .sort((a, b) => b.count - a.count)
+    .slice(0, limit);
+}
+
 // makes sure things are displayed as sentences and breaks them up
 function runPhraseFrequencyAnalysis(textItems) {
   if (textItems.length === 0) return [];
@@ -128,7 +150,7 @@ function runPhraseFrequencyAnalysis(textItems) {
     const sentences = rawText.split(/[.!?]/);
 
     sentences.forEach((sentence) => {
-      let cleanSentence = sentence.trim().replace(/["']/g, "");
+      let cleanSentence = sentence.trim().replace(/^["']+|["']+$/g, "");
       if (cleanSentence.length < 15) return; // Ignore short filler phrases
 
       const matchKey = cleanSentence.toLowerCase().replace(/[^a-z0-9]/g, "");

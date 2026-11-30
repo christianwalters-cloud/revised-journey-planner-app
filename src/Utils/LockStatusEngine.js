@@ -35,10 +35,9 @@ export function calculateLockStatuses({
   // 3. Night Routine Calculations
   if (nightCompleted) {
     status.night = "done";
-  } else if (
-    todoCompleted &&
+  } else if 
     (currentMins >= currentNightMins || todoCompleted)
-  ) {
+  {
     status.night = "unlocked";
   }
 
