@@ -4,6 +4,7 @@
 .monthly-report-page {
   width: 100%;
   box-sizing: border-box;
+    overflow-wrap:anywhere;
 }
 
 .monthly-card-body {
@@ -223,6 +224,10 @@ text-Transform: uppercase;
   border-left: 3px solid var(--border-color);
   border-radius: 6px;
   line-height: 1.4;
+}
+
+.report-item span:first-child{
+  min-width: 0;
 }
 
 .report-item-date {

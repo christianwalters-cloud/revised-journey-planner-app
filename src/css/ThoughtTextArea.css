@@ -1,0 +1,7 @@
+.thought-text-area {
+  width: 100%;
+  box-sizing: border-box;
+  font-family: inherit;
+  line-height: 1.5;
+  resize: vertical;
+}

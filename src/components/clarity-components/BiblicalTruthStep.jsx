@@ -1,3 +1,5 @@
+import ThoughtTextArea from "../../components/ThoughtTextArea";
+
 export default function BiblicalTruthStep({
   title,
   desc,
@@ -11,24 +13,20 @@ export default function BiblicalTruthStep({
   return (
     <div className="step-fade-wrapper">
       <div className="reflections-section">
-        <h3>{title || "6. Biblical Truth"}</h3>
-        <p className="step-hint">
+        <h3 id="truth-heading">{title || "6. Biblical Truth"}</h3>
+        <p className="step-hint" id="truth-hint">
           {desc ||
             "Anchor your mindset here. What scriptural statement answers this weight completely?"}
         </p>
       </div>
 
-      <div style={{ width: "100%" }}>
-        <input
-          type="text"
-          className="routine-large-frame-input"
-          value={value}
-          onChange={(e) => onSave(e.target.value)}
-          placeholder={
-            placeholder || "He makes me lay down in green pastures..."
-          }
-        />
-      </div>
+      <ThoughtTextArea
+        value={value}
+        onChange={(e) => onSave(e.target.value)}
+        placeholder={placeholder || "He makes me lay down in green pastures..."}
+        aria-labelledby="truth-heading"
+        aria-describedby="truth-hint"
+      />
 
       <div className="button-group-row">
         <button

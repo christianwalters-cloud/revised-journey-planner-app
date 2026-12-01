@@ -150,7 +150,7 @@ export default function NightRoutine({ lockStatuses, onNightFinish }) {
   };
 
   return (
-    <main className="page-layout-wrapper">
+    <main className="page-layout-wrapper night-routine-page">
       <div className="sr-only" aria-live="assertive" aria-atomic="true">
         {srAnnouncement}
       </div>
