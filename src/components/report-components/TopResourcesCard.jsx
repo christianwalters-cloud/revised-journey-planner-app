@@ -1,3 +1,5 @@
+import VideoCard from "../../components/VideoCard"
+
 export default function TopResourcesCard({ topVideos }) {
   if (!topVideos || topVideos.length === 0) return null;
 
@@ -10,20 +12,10 @@ export default function TopResourcesCard({ topVideos }) {
         </p>
       </div>
 
-      <ul className="top-resources-list">
+      <ul className="video-card-grid top-resources-list">
         {topVideos.map((video) => (
           <li key={video.url} className="top-resource-item">
-            <a
-              href={video.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="top-resource-link"
-            >
-              <span className="resource-name">{video.name}</span>
-              <span className="resource-badge">
-                Matched {video.count}× ↗
-              </span>
-            </a>
+            <VideoCard link={video} />
           </li>
         ))}
       </ul>

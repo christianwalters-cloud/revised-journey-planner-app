@@ -133,9 +133,15 @@ export default function MonthlyReport() {
                 <h3>All Logged Wins ({monthlyWins.length})</h3>
                 <ul className="report-history-list">
                   {monthlyWins.map((win) => (
-                    <li key={win.id} className="report-item">
-                      "{win.win_text}"
-                    </li>
+                  <li key={win.id} className="report-item">
+                    <span>{win.win_text}</span>
+                    <span className="report-item-date">
+                      {new Date(win.created_at).toLocaleDateString("en-GB", {
+                        day: "numeric",
+                        month: "short",
+                      })}
+                    </span>
+                  </li>
                   ))}
                 </ul>
               </div>
@@ -143,17 +149,14 @@ export default function MonthlyReport() {
                 <h3>All Clarity Corner Entries ({monthlyClarity.length})</h3>
                 <ul className="report-history-list">
                   {monthlyClarity.map((thought) => (
-                    <li
-                      key={thought.id}
-                      className="report-item"
-                      style={{
-                        borderLeft:
-                          thought.entry_type === "high_pressure"
-                            ? "3px solid #ef4444"
-                            : "3px solid var(--color-unlocked)",
-                      }}
-                    >
-                      "{thought.raw_thought}"
+                    <li key={thought.id} className="report-item">
+                      <span>{thought.raw_thought}</span>
+                      <span className="report-item-date">
+                        {new Date(thought.created_at).toLocaleDateString("en-GB", {
+                          day: "numeric",
+                          month: "short",
+                        })}
+                      </span>
                     </li>
                   ))}
                 </ul>

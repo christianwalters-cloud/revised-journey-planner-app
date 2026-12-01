@@ -119,6 +119,16 @@
 .overview-summary-block:has([style*="#8b5cf6"]) {
   border-left: 4px solid #8b5cf6 !important;
 }
+/*top resources*/
+.card-header{
+  padding-bottom: 1.25rem;
+  padding-top: 1.25rem;
+}
+
+.top-resources-list{
+  list-style: none;
+  padding:0;
+}
 
 /* ⚠️ COGNITIVE PATTERNS WORD COUNTER LISTS */
 .overview-item.struggle-item {
@@ -135,7 +145,6 @@
      padding: 1rem 1.25rem;
      line-height: 1.5rem;
 }
-
 .pattern-badge {
   background-color: var(--color-error, #d32f2f);
   color: #ffffff;
@@ -191,4 +200,33 @@ color: var(--text-main);
 font-Size: 0.8rem;
 font-Weight: bold;
 text-Transform: uppercase;
+}
+
+/*detailed report history log*/
+
+.report-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.report-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.6rem 0.9rem;
+  background-color: var(--bg-primary);
+  border-left: 3px solid var(--border-color);
+  border-radius: 6px;
+  line-height: 1.4;
+}
+
+.report-item-date {
+  flex-shrink: 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
 }

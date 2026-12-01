@@ -1,10 +1,6 @@
 import { CRISIS_LINKS } from "../HelpfulLinksFilter";
+import VideoCard from "../VideoCard";
 
-// Pulls the 11-character video ID out of a YouTube URL
-const getYouTubeId = (url) => {
-  const match = url.match(/(?:v=|youtu\.be\/)([\w-]{11})/);
-  return match ? match[1] : null;
-};
 
 export default function PressureCheckStep({ onReset, links = [], isCrisis = false }) {
 
@@ -48,27 +44,9 @@ export default function PressureCheckStep({ onReset, links = [], isCrisis = fals
 
       {!isCrisis && (
         <div className="video-card-grid">
-          {links.map((link) => {
-            const id = getYouTubeId(link.url);
-            return (
-              <a
-                key={link.url}
-                href={link.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="video-card"
-              >
-                {id && (
-                  <img
-                    src={`https://img.youtube.com/vi/${id}/hqdefault.jpg`}
-                    alt=""
-                    loading="lazy"
-                  />
-                )}
-                <span>{link.name}</span>
-              </a>
-            );
-          })}
+          {links.map((link) => (
+            <VideoCard key={link.url} link={link} />
+          ))}
         </div>
       )}
 
