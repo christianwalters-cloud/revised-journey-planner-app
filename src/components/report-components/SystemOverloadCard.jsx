@@ -17,28 +17,17 @@ export default function SystemOverloadCard({ pressureSpirals }) {
         {pressureSpirals.slice(0, 2).map((spiral) => (
           <li
             key={spiral.id}
-            className="overview-item struggle-item"
+            className="overview-item struggle-item pattern-item"
             style={{
               borderLeftColor: "#ef4444",
               background: "rgba(239, 68, 68, 0.02)",
             }}
           >
             <div>
-              <small
-                style={{
-                  color: "#ef4444",
-                  fontSize: "0.8rem",
-                  fontWeight: "bold",
-                  textTransform: "uppercase",
-                }}
-              >
-                System Cry: "{spiral.raw_thought}"
+              <small>
+              <span className="spiral-label">What felt too heavy:</span>
+              <span className="spiral-thought"> "{spiral.raw_thought}"</span>
               </small>
-            </div>
-            <div style={{ marginTop: "4px", color: "var(--text-main)" }}>
-              ⚠️ <strong>Underlying Load:</strong> "
-              {spiral.circumstance_pressure || "Accumulated background weight."}
-              "
             </div>
           </li>
         ))}

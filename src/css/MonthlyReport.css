@@ -128,6 +128,13 @@
   border-left-color: var(--color-error, #d32f2f);
   background-color: rgba(211, 47, 47, 0.02);
 }
+.overview-item.pattern-item{
+     flex-direction: column;
+     align-items: flex-start;
+     gap: 0.6rem;
+     padding: 1rem 1.25rem;
+     line-height: 1.5rem;
+}
 
 .pattern-badge {
   background-color: var(--color-error, #d32f2f);
@@ -145,11 +152,6 @@
   font-size: 0.95rem;
   padding: 0.5rem 0;
 }
-.pattern-item {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0.4rem;
-}
 
 .pattern-header {
   display: flex;
@@ -165,8 +167,28 @@
 }
 
 .pattern-tip {
+  display:flex;
+  align-items: center;
+  gap:0.4rem;
   margin: 0;
   font-size: 0.9rem;
   font-style: italic;
   color: var(--text-main);
+}
+
+.bulb-tip{
+  font-size: 1.25rem;
+}
+.spiral-label{
+color: #ef4444;
+font-Size: 0.8rem;
+font-Weight: bold;
+text-Transform: uppercase;
+}
+
+.spiral-thought{
+color: var(--text-main);
+font-Size: 0.8rem;
+font-Weight: bold;
+text-Transform: uppercase;
 }

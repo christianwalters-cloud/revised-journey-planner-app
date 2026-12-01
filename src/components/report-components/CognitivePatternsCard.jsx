@@ -9,15 +9,16 @@ export default function CognitivePatternsCard({ topStruggles }) {
       </p>
       <ul className="overview-list">
         {topStruggles.map((pattern, index) => (
-          <li key={index} className="overview-item struggle-item">
-            <span>
-              Detected pattern of <strong>"{pattern.word}"</strong>
-            </span>
-            <span className="pattern-badge">{pattern.count}x</span>
+          <li key={index} className="overview-item struggle-item pattern-item">
+            <div className="pattern-header">  
+              <span className="pattern-label"> Detected pattern of <strong>"{pattern.word}"</strong></span>
+              <span className="pattern-badge">{pattern.count}x</span>
+            </div>
+          
             {pattern.description && (
               <p className="pattern-description">{pattern.description}</p>
             )}
-            {pattern.tip && <p className="pattern-tip">💡 {pattern.tip}</p>}
+            {pattern.tip && <p className="pattern-tip"><span aria-hidden="true" className="bulb-tip">💡</span> <span>{pattern.tip}</span></p>}
           </li>
         ))}
         {topStruggles.length === 0 && (
