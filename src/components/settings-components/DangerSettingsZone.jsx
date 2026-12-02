@@ -69,11 +69,14 @@ export default function DangerSettingsZone({ isLoggedIn, user, logout }) {
       return;
     if (window.prompt("To confirm deletion, type DELETE below:") !== "DELETE")
       return;
-
-    const { error } = await supabase.from("users").delete().eq("id", user.id);
+    const { error } = await supabase.functions.invoke("delete-account");
     if (!error) {
+      localStorage.clear();
       await logout();
       navigate("/login-and-sign-up");
+    } else {
+      alert("Sorry, we couldn't delete your account. Please try again.");
+      console.error(error);
     }
   };
 
