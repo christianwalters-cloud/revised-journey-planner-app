@@ -7,6 +7,7 @@ import PreferenceSettings from "../components/settings-components/PreferenceSett
 import RoutineScheduleSettings from "../components/settings-components/RoutineScheduleSettings";
 import AccountCredentials from "../components/settings-components/AccountCredentials";
 import DangerSettingsZone from "../components/settings-components/DangerSettingsZone";
+import SubscriptionSettings from "../components/settings-components/SubscriptionSetting";
 
 import "../css/Settings.css";
 
@@ -21,9 +22,9 @@ function Settings({
   setNightTime,
 }) {
   const { isLoggedIn, user, logout } = useAuth();
- const location = useLocation();
- const navigate = useNavigate();
- const fromReset = location.state?.fromReset;
+  const location = useLocation();
+  const navigate = useNavigate();
+  const fromReset = location.state?.fromReset;
   useEffect(() => {
     document.body.classList.toggle("dark-theme", darkMode);
     document.body.classList.toggle("light-theme", !darkMode);
@@ -43,8 +44,10 @@ function Settings({
             <li className="reset-notice" role="status">
               You're signed in from a reset link. Choose a new password below.
             </li>
-            <AccountCredentials user={user}
-            onPasswordUpdated={()=> navigate("/",{replace:true})} />
+            <AccountCredentials
+              user={user}
+              onPasswordUpdated={() => navigate("/", { replace: true })}
+            />
           </>
         )}
 
@@ -65,6 +68,7 @@ function Settings({
             />
             {/* Normal visit: password form in its usual place */}
             {!fromReset && <AccountCredentials user={user} />}
+            <SubscriptionSettings user={user} />
             <DangerSettingsZone
               isLoggedIn={isLoggedIn}
               user={user}

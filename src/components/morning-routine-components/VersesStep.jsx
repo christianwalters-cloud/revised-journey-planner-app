@@ -18,7 +18,7 @@ export default function VersesStep({
   const [activeCategory, setActiveCategory] = useState(
     ROUTINE_CATEGORIES[0] || "strength",
   );
-  const [errorMsg, setErrorMsg] = useState(""); 
+  const [errorMsg, setErrorMsg] = useState("");
 
   const filteredVerses = selectableBibleVerses.filter(
     (v) => v.category === activeCategory,
@@ -29,7 +29,7 @@ export default function VersesStep({
 
   const handleCardClick = (verseObj, isChosen) => {
     if (isReadOnly) return;
-    setErrorMsg(""); 
+    setErrorMsg("");
 
     if (isChosen) {
       onDelete();
@@ -145,7 +145,10 @@ export default function VersesStep({
               );
             })}
           </div>
-            <CustomVerseSearch onSelect={onSelect} isLimitReached={isLimitReached} />
+          <CustomVerseSearch
+            onSelect={onSelect}
+            isLimitReached={isLimitReached}
+          />
         </>
       ) : (
         <p
