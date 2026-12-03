@@ -18,6 +18,18 @@ export default function MorningRoutine({
   const isMorningDone = lockStatuses?.morning === "done";
   const [isWaitingForUnlock, setIsWaitingForUnlock] = useState(false);
 
+  //Bible verses
+  const [customVerse, setCustomVerse] = useState(() => {
+  const saved = localStorage.getItem("routine_custom_verse");
+  return saved ? JSON.parse(saved) : null;
+});
+
+useEffect(() => {
+  if (customVerse) {
+    localStorage.setItem("routine_custom_verse", JSON.stringify(customVerse));
+  }
+}, [customVerse]);
+
   // Accessibility announcement context engine
   const [srAnnouncement, setSrAnnouncement] = useState("");
 
@@ -48,9 +60,10 @@ export default function MorningRoutine({
     }
   }, [isMorningDone, selectedVerseId]);
 
-  const targetVerseObj = selectableBibleVerses.find(
-    (v) => v.id === selectedVerseId,
-  );
+  const targetVerseObj =
+  selectedVerseId === "custom"
+    ? customVerse
+    : selectableBibleVerses.find((v) => v.id === selectedVerseId);
   const verseListArray = targetVerseObj
     ? [`"${targetVerseObj.text}" — ${targetVerseObj.verse}`]
     : [];
@@ -71,9 +84,10 @@ export default function MorningRoutine({
   };
 
   const handleSelectVerse = (verseObj) => {
-    onSelectVerse(verseObj.id);
-    setSrAnnouncement(`Selected focus verse: ${verseObj.verse}`);
-  };
+  if (verseObj.id === "custom") setCustomVerse(verseObj);
+  onSelectVerse(verseObj.id);
+  setSrAnnouncement(`Selected focus verse: ${verseObj.verse}`);
+};
 
   const handleDeleteVerse = () => {
     onSelectVerse("");

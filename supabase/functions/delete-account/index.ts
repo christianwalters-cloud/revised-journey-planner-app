@@ -34,5 +34,27 @@ Deno.serve(async (req) => {
     return new Response(delError.message, { status: 500, headers: corsHeaders });
   }
 
+  const RESEND_URL = "https://api.resend.com/emails";
+  const resendKey = Deno.env.get("RESEND_API_KEY");
+
+  try {
+    const res = await fetch(RESEND_URL, {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${resendKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: "Journey <onboarding@resend.dev>",
+        to: user.email,
+        subject: "Account deletion confirmation",
+        html: "<p>Your Journey account and all its data have been permanently deleted.</p>",
+      }),
+    });
+    if (!res.ok) console.error("Email failed:", await res.text());
+  } catch (err) {
+    console.error("Email error:", err);
+  }
+
   return new Response("Deleted", { status: 200, headers: corsHeaders });
 });

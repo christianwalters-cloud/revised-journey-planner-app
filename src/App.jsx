@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "./context/AuthContext";
 import Navbar from "./components/Navbar";
 import Home from "./pages/Home";
@@ -13,10 +13,10 @@ import ClarityCorner from "./pages/ClarityCorner";
 import LoginAndSignUp from "./pages/LoginAndSignUp";
 import "./css/App.css";
 import { calculateLockStatuses } from "./Utils/LockStatusEngine";
-import { selectableBibleVerses } from "./Utils/SelectableVerses";
 
 function App() {
-  const { isLoggedIn } = useAuth();
+  const { isLoggedIn, showResetModal, setShowResetModal } = useAuth();
+  const navigate = useNavigate();
 
   const [dayIdentifier, setDayIdentifier] = useState(
     () =>
@@ -36,7 +36,6 @@ function App() {
   const [srMode, setSrMode] = useState(
     () => localStorage.getItem("routine_sr_mode") === "true",
   );
-
 
   const [morningGratitudeCompleted, setMorningGratitudeCompleted] = useState(
     () => localStorage.getItem("routine_morning_gratitude") === "true",
@@ -134,9 +133,17 @@ function App() {
         );
       }
     }, 60000);
-
     return () => clearInterval(timer);
   }, []);
+
+  // A password reset link logs the user in; send them to set a new password
+  useEffect(() => {
+    if (showResetModal) {
+      navigate("/settings", { state: { fromReset: true } });
+      setShowResetModal(false);
+      setSrAnnouncement("Please set a new password.");
+    }
+  }, [showResetModal]);
 
   //locks for the routine loop morning routine, todo list and night routine
   const lockStatuses = useMemo(() => {

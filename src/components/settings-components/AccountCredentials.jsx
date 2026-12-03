@@ -2,11 +2,12 @@ import { useState } from "react";
 import supabase from "../../../supabase-client";
 import { Icon } from "../Icon";
 
-export default function AccountCredentials({ user }) {
+export default function AccountCredentials({ user, onPasswordUpdated }) {
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordMessage, setPasswordMessage] = useState("");
   const [isChangingPassword, setIsChangingPassword] = useState(false);
+  const [isError, setIsError] = useState(false);
 
   // 👁️ Separate visibility toggles for both fields
   const [showNewPassword, setShowNewPassword] = useState(false);
@@ -18,10 +19,12 @@ export default function AccountCredentials({ user }) {
 
     if (newPassword.length < 6) {
       setPasswordMessage("Password must be at least 6 characters.");
+      setIsError(true);
       return;
     }
     if (newPassword !== confirmPassword) {
       setPasswordMessage("Passwords do not match. Please verify your typing.");
+      setIsError(true);
       return;
     }
 
@@ -31,12 +34,17 @@ export default function AccountCredentials({ user }) {
 
     if (error) {
       setPasswordMessage(`Error: ${error.message}`);
+      setIsError(true);
     } else {
       setPasswordMessage("Password updated successfully!");
+      setIsError(false);
       setNewPassword("");
       setConfirmPassword("");
       setShowNewPassword(false);
       setShowConfirmPassword(false);
+      if (onPasswordUpdated) {
+        setTimeout(onPasswordUpdated, 1500);
+      }
     }
   };
 
@@ -72,10 +80,14 @@ export default function AccountCredentials({ user }) {
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="Enter new account password..."
+              autoComplete="new-password"
             />
             <button
               type="button"
               className="password-reveal-btn eyeball-toggle-position"
+              aria-label={
+                showNewPassword ? "Hide new password" : "Show new password"
+              }
               onClick={() => setShowNewPassword(!showNewPassword)}
             >
               <Icon
@@ -101,10 +113,14 @@ export default function AccountCredentials({ user }) {
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Re-type new account password..."
+              autoComplete="new-password"
             />
             <button
               type="button"
               className="password-reveal-btn eyeball-toggle-position"
+              aria-label={
+                showConfirmPassword ? "Hide password" : "Show password"
+              }
               onClick={() => setShowConfirmPassword(!showConfirmPassword)}
             >
               <Icon
@@ -136,11 +152,12 @@ export default function AccountCredentials({ user }) {
       </form>
       {passwordMessage && (
         <p
+          role="status"
           style={{
             margin: "8px 0 0 0",
             fontSize: "0.95rem",
             fontWeight: "600",
-            color: "var(--color-unlocked)",
+            color: isError ? "#d32f2f" : "var(--color-unlocked)",
             textAlign: "center",
           }}
         >

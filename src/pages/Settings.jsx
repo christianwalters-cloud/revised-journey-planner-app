@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 // 🚀 Sub-components
@@ -21,7 +21,9 @@ function Settings({
   setNightTime,
 }) {
   const { isLoggedIn, user, logout } = useAuth();
-
+ const location = useLocation();
+ const navigate = useNavigate();
+ const fromReset = location.state?.fromReset;
   useEffect(() => {
     document.body.classList.toggle("dark-theme", darkMode);
     document.body.classList.toggle("light-theme", !darkMode);
@@ -35,7 +37,17 @@ function Settings({
     <main className="settings-container">
       <h1>Settings</h1>
       <ul className="settings-list">
-        {/* Core display settings always available */}
+        {/* After a reset link: message + password form first */}
+        {isLoggedIn && fromReset && (
+          <>
+            <li className="reset-notice" role="status">
+              You're signed in from a reset link. Choose a new password below.
+            </li>
+            <AccountCredentials user={user}
+            onPasswordUpdated={()=> navigate("/",{replace:true})} />
+          </>
+        )}
+
         <PreferenceSettings
           darkMode={darkMode}
           setDarkMode={setDarkMode}
@@ -43,7 +55,6 @@ function Settings({
           setSrMode={setSrMode}
         />
 
-        {/* need to be logged in to access these */}
         {isLoggedIn ? (
           <>
             <RoutineScheduleSettings
@@ -52,7 +63,8 @@ function Settings({
               nightTime={nightTime}
               setNightTime={setNightTime}
             />
-            <AccountCredentials user={user} />
+            {/* Normal visit: password form in its usual place */}
+            {!fromReset && <AccountCredentials user={user} />}
             <DangerSettingsZone
               isLoggedIn={isLoggedIn}
               user={user}
@@ -63,9 +75,12 @@ function Settings({
           <li className="lock-banner-card">
             <div className="lock-banner-card-text-group">
               <h2>🔒 Authentication Required</h2>
-              <p>Routine scheduling preferences, secure cloud sync networks, and profile reset engines are restricted to authenticated members.</p>
+              <p>
+                Routine scheduling preferences, secure cloud sync networks, and
+                profile reset engines are restricted to authenticated members.
+              </p>
             </div>
-            
+
             <Link to="/login-and-sign-up" className="btn-edit">
               Create an Account or Sign In
             </Link>

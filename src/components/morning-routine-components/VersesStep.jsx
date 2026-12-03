@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { selectableBibleVerses } from "../../Utils/SelectableVerses";
+import CustomVerseSearch from "./CustomVerseSearch";
 
 const ROUTINE_CATEGORIES = [
   ...new Set(selectableBibleVerses.map((v) => v.category)),
@@ -144,6 +145,7 @@ export default function VersesStep({
               );
             })}
           </div>
+            <CustomVerseSearch onSelect={onSelect} isLimitReached={isLimitReached} />
         </>
       ) : (
         <p
