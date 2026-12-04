@@ -32,6 +32,31 @@ Deno.serve(async (req) => {
     case "customer.subscription.updated":
     case "customer.subscription.deleted": {
       const subscription = event.data.object as Stripe.Subscription;
+      const isPendingCancel =
+        subscription.cancel_at_period_end || subscription.cancel_at !== null;
+
+      if (event.type === "customer.subscription.updated" && isPendingCancel) {
+        try {
+          const charges = await stripe.charges.list({
+            customer: subscription.customer as string,
+            limit: 1,
+          });
+          const lastCharge = charges.data[0];
+          const fourteenDays = 14 * 24 * 60 * 60;
+          const now = Math.floor(Date.now() / 1000);
+
+          if (lastCharge && lastCharge.paid && !lastCharge.refunded && now - lastCharge.created <= fourteenDays) {
+            await stripe.refunds.create({ charge: lastCharge.id });
+            await stripe.subscriptions.cancel(subscription.id, {
+              cancellation_details: { comment: "Cancelled within 14-day refund window" },
+            });
+            break;
+          }
+        } catch (err) {
+          console.error("Refund failed:", err);
+        }
+      }
+
       const isActive =
         subscription.status === "active" || subscription.status === "trialing";
 

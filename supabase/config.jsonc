@@ -513,6 +513,12 @@
       "verify_jwt": false,
       "import_map": "./functions/stripe-webhook/deno.json",
       "entrypoint": "./functions/stripe-webhook/index.ts"
+    },
+    "create-portal-session": {
+      "enabled": true,
+      "verify_jwt": false,
+      "import_map": "./functions/create-portal-session/deno.json",
+      "entrypoint": "./functions/create-portal-session/index.ts"
     }
   }
 }

@@ -69,12 +69,24 @@ export default function SubscriptionSettings({ user }) {
 
   const tierLabel = tier.charAt(0).toUpperCase() + tier.slice(1);
 
+  async function handleManageSubscription() {
+  const { data, error } = await supabase.functions.invoke("create-portal-session");
+  if (error || !data?.url) {
+    console.error("Portal error:", error);
+    setErrorMessage("Couldn't open subscription settings. Please try again.");
+    return;
+  }
+  window.location.href = data.url;
+}
+
   return (
     <li className="subscription-settings">
       <div className="subscription-status">
         <h2 className="subscription-status__title">Subscription</h2>
         <p className="subscription-status__detail">
-          Your plan: <strong>{tierLabel}</strong>
+          Your plan: <strong>{tierLabel}</strong>{tier === "premium" && ( 
+          <button className='master-clear-btn'
+           onClick={() => handleManageSubscription()}>Edit Subscription</button>)}
         </p>
       </div>
 
