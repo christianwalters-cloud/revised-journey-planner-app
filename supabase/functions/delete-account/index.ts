@@ -1,4 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import Stripe from "npm:stripe@18";
+
+const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!);
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -29,6 +32,28 @@ Deno.serve(async (req) => {
     Deno.env.get("SUPABASE_URL")!,
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
   );
+  const { data: profile } = await admin
+    .from("profiles")
+    .select("stripe_customer_id")
+    .eq("id", user.id)
+    .single();
+
+  if (profile?.stripe_customer_id) {
+    try {
+      const subs = await stripe.subscriptions.list({
+        customer: profile.stripe_customer_id,
+      });
+      for (const sub of subs.data) {
+        await stripe.subscriptions.cancel(sub.id);
+      }
+    } catch (err) {
+      console.error("Stripe cancel failed:", err);
+      return new Response("Could not cancel subscription", {
+        status: 500,
+        headers: corsHeaders,
+      });
+    }
+  }
   const { error: delError } = await admin.auth.admin.deleteUser(user.id);
   if (delError) {
     return new Response(delError.message, { status: 500, headers: corsHeaders });
