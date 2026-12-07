@@ -1,43 +1,50 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from "react";
 import supabase from "../../../supabase-client";
 
 const SUBSCRIPTION_PLANS = [
   {
-    id: 'monthly',
-    name: 'Monthly Plan',
-    lookupKey: 'journey_premium_monthly', // must match the lookup key in Stripe
-    priceLabel: '£4.99 / month',
-    description: 'Billed monthly. Cancel anytime.',
+    id: "monthly",
+    name: "Monthly Plan",
+    lookupKey: "journey_premium_monthly", // must match the lookup key in Stripe
+    priceLabel: "£4.99 / month",
+    description: "Billed monthly. Cancel anytime.",
   },
   {
-    id: 'yearly',
-    name: 'Yearly Plan',
-    lookupKey: 'journey_premium_yearly', // must match the lookup key in Stripe
-    priceLabel: '£39.99 / year',
-    description: 'Billed annually. Save over 4 months.',
+    id: "yearly",
+    name: "Yearly Plan",
+    lookupKey: "journey_premium_yearly", // must match the lookup key in Stripe
+    priceLabel: "£39.99 / year",
+    description: "Billed annually. Save over 4 months.",
   },
 ];
 
-export default function SubscriptionSettings({ user }) {
-  const [tier, setTier] = useState('free');
+export default function SubscriptionSettings({ user, billingMessage }) {
+
+
+  const [tier, setTier] = useState("free");
   const [processingPlanId, setProcessingPlanId] = useState(null);
-  const [errorMessage, setErrorMessage] = useState('');
+  const [errorMessage, setErrorMessage] = useState("");
+  const [status, setStatus] = useState(null);
+const [cancelAt, setCancelAt] = useState(null);
 
   useEffect(() => {
     if (!user) return;
 
     async function fetchTier() {
       const { data, error } = await supabase
-        .from('profiles')
-        .select('user_tier')
-        .eq('id', user.id)
+        .from("profiles")
+        .select("user_tier, subscription_status, cancel_at")
+        .eq("id", user.id)
+
         .single();
 
       if (error) {
-        console.error('Error fetching tier:', error);
+        console.error("Error fetching tier:", error);
         return;
       }
       setTier(data.user_tier);
+      setStatus(data.subscription_status);
+      setCancelAt(data.cancel_at);
     }
 
     fetchTier();
@@ -45,24 +52,31 @@ export default function SubscriptionSettings({ user }) {
 
   async function handlePlanCheckout(plan) {
     setProcessingPlanId(plan.id);
-    setErrorMessage('');
+    setErrorMessage("");
 
     try {
-      const { data, error } = await supabase.functions.invoke('create-checkout-session', {
-        body: { priceLookupKey: plan.lookupKey },
-      });
+      const { data, error } = await supabase.functions.invoke(
+        "create-checkout-session",
+        {
+          body: { priceLookupKey: plan.lookupKey },
+        },
+      );
 
       if (error || !data?.url) {
-        console.error('Checkout session error:', error);
-        setErrorMessage('Something went wrong starting checkout. Please try again.');
+        console.error("Checkout session error:", error);
+        setErrorMessage(
+          "Something went wrong starting checkout. Please try again.",
+        );
         setProcessingPlanId(null);
         return;
       }
 
       window.location.href = data.url;
     } catch (err) {
-      console.error('Unexpected checkout error:', err);
-      setErrorMessage('Something went wrong starting checkout. Please try again.');
+      console.error("Unexpected checkout error:", err);
+      setErrorMessage(
+        "Something went wrong starting checkout. Please try again.",
+      );
       setProcessingPlanId(null);
     }
   }
@@ -70,27 +84,55 @@ export default function SubscriptionSettings({ user }) {
   const tierLabel = tier.charAt(0).toUpperCase() + tier.slice(1);
 
   async function handleManageSubscription() {
-  const { data, error } = await supabase.functions.invoke("create-portal-session");
-  if (error || !data?.url) {
-    console.error("Portal error:", error);
-    setErrorMessage("Couldn't open subscription settings. Please try again.");
-    return;
+    const { data, error } = await supabase.functions.invoke(
+      "create-portal-session",
+    );
+    if (error || !data?.url) {
+      console.error("Portal error:", error);
+      setErrorMessage("Couldn't open subscription settings. Please try again.");
+      return;
+    }
+    window.location.href = data.url;
   }
-  window.location.href = data.url;
-}
 
   return (
-    <li className="subscription-settings">
-      <div className="subscription-status">
+       <li className="subscription-settings" id="subscription">
+            <div className="subscription-status">
         <h2 className="subscription-status__title">Subscription</h2>
+        {billingMessage && (
+          <p className="reset-notice" role="status">
+            {billingMessage}
+          </p>
+        )}
+
         <p className="subscription-status__detail">
-          Your plan: <strong>{tierLabel}</strong>{tier === "premium" && ( 
-          <button className='master-clear-btn'
-           onClick={() => handleManageSubscription()}>Edit Subscription</button>)}
+          Your plan: <strong>{tierLabel}</strong>
         </p>
+
+        {tier === "premium" && cancelAt && (
+          <p className="subscription-status__detail">
+            Cancelled. Premium until {new Date(cancelAt).toLocaleDateString("en-GB")}
+          </p>
+        )}
+
+        {tier === "free" && status === "canceled" && (
+          <p className="subscription-status__detail">
+            Your subscription has been cancelled. You can resubscribe any time below.
+          </p>
+        )}
+
+        {tier === "premium" && (
+          <button
+            type="button"
+            className="master-clear-btn"
+            onClick={handleManageSubscription}
+          >
+            Edit Subscription
+          </button>
+        )}
       </div>
 
-      {tier === 'free' && (
+      {tier === "free" && (
         <div className="subscription-plans">
           {SUBSCRIPTION_PLANS.map((plan) => {
             const isProcessing = processingPlanId === plan.id;
@@ -109,7 +151,7 @@ export default function SubscriptionSettings({ user }) {
                   disabled={processingPlanId !== null}
                   onClick={() => handlePlanCheckout(plan)}
                 >
-                  {isProcessing ? 'Redirecting...' : `Choose ${plan.name}`}
+                  {isProcessing ? "Redirecting..." : `Choose ${plan.name}`}
                 </button>
               </div>
             );
@@ -118,7 +160,9 @@ export default function SubscriptionSettings({ user }) {
       )}
 
       {errorMessage && (
-        <p className="subscription-error" role="alert">{errorMessage}</p>
+        <p className="subscription-error" role="alert">
+          {errorMessage}
+        </p>
       )}
     </li>
   );

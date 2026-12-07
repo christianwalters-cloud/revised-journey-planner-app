@@ -54,17 +54,22 @@ Deno.serve(async (req) => {
           }
         } catch (err) {
           console.error("Refund failed:", err);
+          break;
         }
       }
 
-      const isActive =
-        subscription.status === "active" || subscription.status === "trialing";
+    const latest = await stripe.subscriptions.retrieve(subscription.id);
+    const isActive = latest.status === "active" || latest.status === "trialing";
+
+    const endsAt = latest.cancel_at
+  ?? (latest.cancel_at_period_end ? latest.items.data[0].current_period_end : null);
 
       const { error } = await supabase
         .from("profiles")
         .update({
           user_tier: isActive ? "premium" : "free",
-          subscription_status: subscription.status,
+          subscription_status: latest.status,
+          cancel_at: endsAt ? new Date(endsAt * 1000).toISOString() : null,
         })
         .eq("stripe_customer_id", subscription.customer as string)
         .neq("user_tier", "lifetime");

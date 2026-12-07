@@ -25,6 +25,21 @@ function Settings({
   const location = useLocation();
   const navigate = useNavigate();
   const fromReset = location.state?.fromReset;
+  const params = new URLSearchParams(location.search);
+  const billingMessage =
+    params.get("checkout") === "success"
+      ? "Welcome to Premium! Thanks for subscribing."
+      : params.get("billing") === "updated"
+        ? "Your subscription has been updated."
+        : null;
+
+  useEffect(() => {
+    if (billingMessage) {
+      document
+        .getElementById("subscription")
+        ?.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [billingMessage]);
   useEffect(() => {
     document.body.classList.toggle("dark-theme", darkMode);
     document.body.classList.toggle("light-theme", !darkMode);
@@ -38,6 +53,7 @@ function Settings({
     <main className="settings-container">
       <h1>Settings</h1>
       <ul className="settings-list">
+        {/* After a reset link: message + password form first */}
         {/* After a reset link: message + password form first */}
         {isLoggedIn && fromReset && (
           <>
@@ -68,7 +84,7 @@ function Settings({
             />
             {/* Normal visit: password form in its usual place */}
             {!fromReset && <AccountCredentials user={user} />}
-            <SubscriptionSettings user={user} />
+            <SubscriptionSettings user={user} billingMessage={billingMessage} />
             <DangerSettingsZone
               isLoggedIn={isLoggedIn}
               user={user}

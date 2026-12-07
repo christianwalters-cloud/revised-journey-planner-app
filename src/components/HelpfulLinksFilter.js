@@ -70,39 +70,40 @@ const HELPFUL_LINKS_LIBRARY = [
     }
     ];
 
-    const matchesKeywords = (text, keyword) => {
-        const escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        return new RegExp(`\\b${escaped}\\b`, "i").test(text);
+    const normalise = (text) => text.toLowerCase().replace(/[’‘]/g, "'");
+
+    const matchesKeywords = (text, keyword, { prefix = false } = {}) => {
+    const escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const pattern = prefix ? `\\b${escaped}` : `\\b${escaped}\\b`;
+    return new RegExp(pattern, "i").test(normalise(text));
     };
 
-    export function analyzeThoughtForLinks(text){
-        if (!text) return { isCrisis: false, links: [] };
-    
-    const isCrisis = CRISIS_LINKS.keywords.some((kw) => matchesKeywords(text, kw));
-    if (isCrisis) {
-        return { isCrisis: true, links: CRISIS_LINKS.links };
+export function analyzeThoughtForLinks(text) {
+  if (!text) return { isCrisis: false, links: [] };
+
+  const isCrisis = CRISIS_LINKS.keywords.some((kw) => matchesKeywords(text, kw));
+  if (isCrisis) {
+    return { isCrisis: true, links: CRISIS_LINKS.links };
+  }
+
+  const uniqueLinksMap = new Map();
+  HELPFUL_LINKS_LIBRARY.forEach((cat) => {
+    if (cat.keywords.some((kw) => matchesKeywords(text, kw, { prefix: true }))) {
+      cat.links.forEach((link) => uniqueLinksMap.set(link.url, link));
     }
+  });
 
-    const uniqueLinksMap = new Map();
-    HELPFUL_LINKS_LIBRARY.forEach((cat) => {
-        if (cat.keywords.some((kw) => matchesKeywords(text, kw))){
-            cat.links.forEach((link) => uniqueLinksMap.set(link.url, link));
-        }
-    });
+  if (uniqueLinksMap.size === 0) {
+    const defaultCategory = HELPFUL_LINKS_LIBRARY.find((cat) =>
+      cat.keywords.includes("anxious")
+    );
+    defaultCategory?.links.forEach((link) => uniqueLinksMap.set(link.url, link));
+  }
 
-    if (uniqueLinksMap.size === 0) {
-        const defaultCategory = HELPFUL_LINKS_LIBRARY.find((cat) =>
-            cat.keywords.includes("anxious")
-        );
-        defaultCategory?.links.forEach((link) => uniqueLinksMap.set(link.url, link));
-    }
-
-    return {
-        isCrisis: false,
-        links: Array.from(uniqueLinksMap.values()),
-    };
+  return {
+    isCrisis: false,
+    links: Array.from(uniqueLinksMap.values()),
+  };
 }
-
-
 
 
