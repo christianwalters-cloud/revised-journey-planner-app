@@ -4,7 +4,7 @@ import { useAuth } from "../context/AuthContext";
 import { Icon } from "../components/Icon";
 import "../css/Navbar.css";
 
-function Navbar({ lockStatuses, handleNavigationClick }) {
+function Navbar({ lockStatuses, handleNavigationClick, isPremium }) {
   const [isOpen, setIsOpen] = useState(false);
   const { isLoggedIn, logout } = useAuth();
   const navigate = useNavigate();
@@ -38,6 +38,7 @@ function Navbar({ lockStatuses, handleNavigationClick }) {
       label: "Monthly Overview",
       iconName: "reportImage",
       protected: true,
+      premium: true,
     },
     {
       key: "clarity",
@@ -112,14 +113,17 @@ function Navbar({ lockStatuses, handleNavigationClick }) {
       <ul
         className={`navbar-menu ${isOpen ? "mobile-open" : ""} ${isLoggedIn ? "always-hamburger-drawer" : ""}`}
       >
-        {visibleNavItems.map(({ key, path, label, iconName }) => {
+        {visibleNavItems.map(({ key, path, label, iconName, premium }) => {
           const status = lockStatuses?.[key] || "unlocked";
           const isDone = status === "done";
           const isLocked = status === "locked";
+          const isPremiumLocked = premium && !isPremium;
 
-          const displayStatus = isDone
-            ? "Completed"
-            : status.charAt(0).toUpperCase() + status.slice(1);
+          const displayStatus = isPremiumLocked
+            ? "Premium feature"
+            : isDone
+              ? "Completed"
+              : status.charAt(0).toUpperCase() + status.slice(1);
           const accessibleLinkLabel = `${label}, ${displayStatus}`;
 
           return (
@@ -131,7 +135,7 @@ function Navbar({ lockStatuses, handleNavigationClick }) {
                     ? handleRoutineClick(e, status)
                     : closeMobileMenu()
                 }
-                className={`nav-link status-${status}`}
+                className={`nav-link status-${status} ${isPremiumLocked ? "premium-locked" : ""}`}
                 aria-label={accessibleLinkLabel}
                 aria-disabled={isLocked}
               >
@@ -139,6 +143,7 @@ function Navbar({ lockStatuses, handleNavigationClick }) {
                   <Icon name={iconName} className="nav-menu-icon" />
                   <span>{label}</span>
                   {isDone && <span className="done-check">✓</span>}
+                  {isPremiumLocked && <span className="premium-lock">🔒</span>}
                 </div>
               </Link>
             </li>

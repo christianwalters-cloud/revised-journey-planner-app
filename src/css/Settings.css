@@ -321,6 +321,12 @@
   cursor: not-allowed;
 }
 
+.daily-reset, purge-text{
+  text-align: center;
+}
+
+
+
 /* Danger zone layout */
 .danger-zone-wrapper {
   width: 100%;
@@ -340,6 +346,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  text-align: center;
   gap: 0.5rem;
   margin-top: 1rem;
   padding-top: 1.25rem;
@@ -367,4 +374,115 @@
 .btn-danger-purge:hover {
   color: #ffffff;
   background-color: #d32f2f;
+}
+
+/* ==========================================================================
+   9. SUBSCRIPTION & PLANS
+   ========================================================================== */
+.subscription-settings {
+  background-color: var(--bg-card);
+  border: 0.0625rem solid var(--border-color);
+  border-radius: var(--radius-standard, 12px);
+  padding: 1.5rem 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  box-sizing: border-box;
+  width: 100%;
+  text-align: left;
+}
+
+.subscription-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.subscription-status__title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.subscription-status__detail {
+  margin: 0;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.subscription-status__detail strong {
+  color: var(--text-main);
+}
+
+.subscription-plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem;
+}
+
+.plan-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem;
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+}
+
+.plan-card__name {
+  margin: 0 0 0.25rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.plan-card__price {
+  margin: 0 0 0.5rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.plan-card__description {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--text-muted);
+}
+
+.plan-card__submit-btn {
+  padding: 12px 20px;
+  font-size: 1rem;
+  font-weight: 600;
+  font-family: inherit;
+  color: #ffffff;
+  background-color: var(--color-unlocked, #007acc);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: filter 0.2s ease;
+}
+
+.plan-card__submit-btn:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.plan-card__submit-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.plan-card__submit-btn:focus-visible,
+.master-clear-btn:focus-visible {
+  outline: 3px solid var(--color-unlocked, #007acc);
+  outline-offset: 2px;
+}
+
+.subscription-error {
+  margin: 0;
+  color: #d32f2f;
+  font-weight: 600;
 }

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { selectableBibleVerses } from "../../Utils/SelectableVerses";
 import CustomVerseSearch from "./CustomVerseSearch";
 
@@ -8,6 +9,7 @@ const ROUTINE_CATEGORIES = [
 
 export default function VersesStep({
   isReadOnly,
+  isPremium,
   list = [],
   onSelect,
   onDelete,
@@ -83,6 +85,7 @@ export default function VersesStep({
 
       {!isReadOnly ? (
         <>
+        {isPremium && <CustomVerseSearch onSelect={onSelect} isLimitReached={isLimitReached} />}
           <p className="step-hint">
             Select your focus verse for today. Click it again to deselect it.
           </p>
@@ -145,10 +148,25 @@ export default function VersesStep({
               );
             })}
           </div>
-          <CustomVerseSearch
-            onSelect={onSelect}
-            isLimitReached={isLimitReached}
-          />
+                     {!isPremium && (
+                        <div className="custom-verse-locked">
+              <span className="custom-verse-locked__badge">Premium</span>
+              <h4 className="custom-verse-locked__title">Search any verse</h4>
+              <div className="custom-verse-locked__preview" aria-hidden="true">
+                e.g. Psalm 23 or John 3:16
+              </div>
+              <p className="custom-verse-locked__text">
+                Look up any passage by reference and make it your focus verse.
+              </p>
+              <Link
+                to="/settings#subscription"
+                className="custom-verse-locked__btn"
+              >
+                See plans
+              </Link>
+            </div>
+          )}
+         
         </>
       ) : (
         <p

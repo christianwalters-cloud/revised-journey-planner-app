@@ -123,8 +123,8 @@ export function calculateTopSuggestedVideos(pressureLogs, limit = 3) {
   const counts = new Map();
 
   pressureLogs.forEach((entry) => {
-    const { isCrisis, links } = analyzeThoughtForLinks(entry.raw_thought);
-    if (isCrisis) return;
+    const { isCrisis, isFallback, links } = analyzeThoughtForLinks(entry.raw_thought);
+    if (isCrisis || isFallback) return;
 
     links.forEach((link) => {
       const existing = counts.get(link.url);

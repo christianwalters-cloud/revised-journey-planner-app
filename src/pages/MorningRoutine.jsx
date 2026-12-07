@@ -8,6 +8,7 @@ import "../css/MorningRoutine.css";
 
 export default function MorningRoutine({
   lockStatuses,
+  isPremium,
   onGratitudeFinish,
   onVerseFinish,
   selectedVerseId,
@@ -20,15 +21,15 @@ export default function MorningRoutine({
 
   //Bible verses
   const [customVerse, setCustomVerse] = useState(() => {
-  const saved = localStorage.getItem("routine_custom_verse");
-  return saved ? JSON.parse(saved) : null;
-});
+    const saved = localStorage.getItem("routine_custom_verse");
+    return saved ? JSON.parse(saved) : null;
+  });
 
-useEffect(() => {
-  if (customVerse) {
-    localStorage.setItem("routine_custom_verse", JSON.stringify(customVerse));
-  }
-}, [customVerse]);
+  useEffect(() => {
+    if (customVerse) {
+      localStorage.setItem("routine_custom_verse", JSON.stringify(customVerse));
+    }
+  }, [customVerse]);
 
   // Accessibility announcement context engine
   const [srAnnouncement, setSrAnnouncement] = useState("");
@@ -61,9 +62,9 @@ useEffect(() => {
   }, [isMorningDone, selectedVerseId]);
 
   const targetVerseObj =
-  selectedVerseId === "custom"
-    ? customVerse
-    : selectableBibleVerses.find((v) => v.id === selectedVerseId);
+    selectedVerseId === "custom"
+      ? customVerse
+      : selectableBibleVerses.find((v) => v.id === selectedVerseId);
   const verseListArray = targetVerseObj
     ? [`"${targetVerseObj.text}" — ${targetVerseObj.verse}`]
     : [];
@@ -84,10 +85,10 @@ useEffect(() => {
   };
 
   const handleSelectVerse = (verseObj) => {
-  if (verseObj.id === "custom") setCustomVerse(verseObj);
-  onSelectVerse(verseObj.id);
-  setSrAnnouncement(`Selected focus verse: ${verseObj.verse}`);
-};
+    if (verseObj.id === "custom") setCustomVerse(verseObj);
+    onSelectVerse(verseObj.id);
+    setSrAnnouncement(`Selected focus verse: ${verseObj.verse}`);
+  };
 
   const handleDeleteVerse = () => {
     onSelectVerse("");
@@ -161,6 +162,7 @@ useEffect(() => {
         ) : (
           <VersesStep
             isReadOnly={isMorningDone}
+            isPremium={isPremium}
             list={verseListArray}
             onSelect={handleSelectVerse}
             onDelete={handleDeleteVerse}

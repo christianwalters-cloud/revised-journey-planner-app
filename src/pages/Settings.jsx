@@ -33,13 +33,17 @@ function Settings({
         ? "Your subscription has been updated."
         : null;
 
+  const shouldScrollToSubscription =
+    billingMessage || location.hash === "#subscription";
+
   useEffect(() => {
-    if (billingMessage) {
+    if (shouldScrollToSubscription) {
       document
         .getElementById("subscription")
         ?.scrollIntoView({ behavior: "smooth" });
     }
-  }, [billingMessage]);
+  }, [shouldScrollToSubscription, location.key]);
+
   useEffect(() => {
     document.body.classList.toggle("dark-theme", darkMode);
     document.body.classList.toggle("light-theme", !darkMode);
@@ -53,7 +57,6 @@ function Settings({
     <main className="settings-container">
       <h1>Settings</h1>
       <ul className="settings-list">
-        {/* After a reset link: message + password form first */}
         {/* After a reset link: message + password form first */}
         {isLoggedIn && fromReset && (
           <>

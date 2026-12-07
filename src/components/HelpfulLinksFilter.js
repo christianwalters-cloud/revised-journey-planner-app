@@ -93,6 +93,7 @@ export function analyzeThoughtForLinks(text) {
     }
   });
 
+  const isFallback = uniqueLinksMap.size === 0;
   if (uniqueLinksMap.size === 0) {
     const defaultCategory = HELPFUL_LINKS_LIBRARY.find((cat) =>
       cat.keywords.includes("anxious")
@@ -102,6 +103,7 @@ export function analyzeThoughtForLinks(text) {
 
   return {
     isCrisis: false,
+    isFallback,
     links: Array.from(uniqueLinksMap.values()),
   };
 }

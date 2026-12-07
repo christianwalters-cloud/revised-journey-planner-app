@@ -342,9 +342,8 @@ ul.todo-list li {
    7. Verse Search
    ========================================================================== */
 .custom-verse-search {
-  margin-top: 1.5rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--border-color);
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border-color);
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -398,4 +397,72 @@ ul.todo-list li {
 
 .custom-verse-preview .complete-btn {
   align-self: flex-start;
+}
+
+/* ==========================================================================
+   8. Premium
+   ========================================================================== */
+.custom-verse-locked {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  border-radius: 8px;
+  background-color: var(--bg-primary);
+  border-left: 3px solid var(--color-unlocked, #007acc);
+}
+
+.custom-verse-locked__title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-main);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.custom-verse-locked__text {
+  text-wrap: balance;
+}
+
+.custom-verse-locked__preview {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 16px;
+  font-size: 1.05rem;
+  color: #666666;
+  background-color: #ffffff;
+  border: 2px solid #000000;
+  border-radius: 8px;
+  opacity: 0.45;
+}
+
+.custom-verse-locked__text {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.custom-verse-locked__btn {
+  padding: 8px 18px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--color-unlocked, #007acc);
+  border: 2px solid var(--color-unlocked, #007acc);
+  border-radius: 8px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.custom-verse-locked__btn:hover {
+  color: #ffffff;
+  background-color: var(--color-unlocked, #007acc);
+}
+
+.custom-verse-locked__btn:focus-visible {
+  outline: 3px solid var(--color-unlocked, #007acc);
+  outline-offset: 2px;
 }

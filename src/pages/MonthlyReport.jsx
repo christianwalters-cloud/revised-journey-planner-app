@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import supabase from "../../supabase-client";
 import { useAuth } from "../context/AuthContext";
 import {
@@ -8,6 +9,7 @@ import {
   calculateTopBiblicalTruths,
   calculateTopSuggestedVideos,
 } from "../Utils/TextAnalyzer";
+import { useUserTier } from "../Utils/UseUserTier";
 
 // 🚀 Sub-components imported cleanly
 import TopResourcesCard from "../components/report-components/TopResourcesCard";
@@ -20,6 +22,7 @@ import "../css/MonthlyReport.css";
 
 export default function MonthlyReport() {
   const { user } = useAuth();
+  const { isPremium, loading: tierLoading } = useUserTier();
   const [monthlyWins, setMonthlyWins] = useState([]);
   const [monthlyStruggles, setMonthlyStruggles] = useState([]);
   const [monthlyClarity, setMonthlyClarity] = useState([]);
@@ -90,12 +93,33 @@ export default function MonthlyReport() {
     fetchMonthlyMetrics();
   }, [user?.id]);
 
-  if (isLoading)
+  if (isLoading || tierLoading) {
     return (
       <div className="report-loading-container">
         <p>Assembling monthly overview...</p>
       </div>
     );
+  }
+
+  if (!isPremium) {
+    return (
+      <main className="goals-container monthly-report-page">
+        <h1 className="page-title">Monthly Overview</h1>
+        <div className="report-locked">
+          <span className="custom-verse-locked__badge">Premium</span>
+          <h2>Monthly Overview</h2>
+          <p>
+            See your wins, the thinking patterns that come up most, and the
+            perspectives that helped you reframe them, all in one place.
+          </p>
+          <p>Clarity Corner and its helpful links stay free for everyone.</p>
+          <Link to="/settings#subscription" className="custom-verse-locked__btn">
+            See Premium plans
+          </Link>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="goals-container monthly-report-page">
@@ -107,7 +131,7 @@ export default function MonthlyReport() {
 
       <section className="display-card-wrapper monthly-card-body">
         <AchievementCard bigWins={bigWins} />
-       <RenewedThoughtsCard
+        <RenewedThoughtsCard
           monthlyClarity={monthlyClarity}
           topFriendThemes={topFriendThemes}
           topBiblicalThemes={topBiblicalThemes}
@@ -133,15 +157,15 @@ export default function MonthlyReport() {
                 <h3>All Logged Wins ({monthlyWins.length})</h3>
                 <ul className="report-history-list">
                   {monthlyWins.map((win) => (
-                  <li key={win.id} className="report-item">
-                    <span>{win.win_text}</span>
-                    <span className="report-item-date">
-                      {new Date(win.created_at).toLocaleDateString("en-GB", {
-                        day: "numeric",
-                        month: "short",
-                      })}
-                    </span>
-                  </li>
+                    <li key={win.id} className="report-item">
+                      <span>{win.win_text}</span>
+                      <span className="report-item-date">
+                        {new Date(win.created_at).toLocaleDateString("en-GB", {
+                          day: "numeric",
+                          month: "short",
+                        })}
+                      </span>
+                    </li>
                   ))}
                 </ul>
               </div>
@@ -152,10 +176,13 @@ export default function MonthlyReport() {
                     <li key={thought.id} className="report-item">
                       <span>{thought.raw_thought}</span>
                       <span className="report-item-date">
-                        {new Date(thought.created_at).toLocaleDateString("en-GB", {
-                          day: "numeric",
-                          month: "short",
-                        })}
+                        {new Date(thought.created_at).toLocaleDateString(
+                          "en-GB",
+                          {
+                            day: "numeric",
+                            month: "short",
+                          },
+                        )}
                       </span>
                     </li>
                   ))}

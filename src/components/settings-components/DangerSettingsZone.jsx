@@ -83,7 +83,7 @@ export default function DangerSettingsZone({ isLoggedIn, user, logout }) {
   return (
     <li className="setting-item danger-zone-feature">
       <div className="danger-zone-wrapper">
-        <div className="setting-text">
+        <div className="setting-text daily-reset">
           <h2>Daily Do-Over Reset</h2>
           <p>
             Wipe today's checkboxes locally and safely clear today's matching

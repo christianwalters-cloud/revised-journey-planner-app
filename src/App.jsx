@@ -13,9 +13,11 @@ import ClarityCorner from "./pages/ClarityCorner";
 import LoginAndSignUp from "./pages/LoginAndSignUp";
 import "./css/App.css";
 import { calculateLockStatuses } from "./Utils/LockStatusEngine";
+import { useUserTier } from "./Utils/UseUserTier";
 
 function App() {
   const { isLoggedIn, showResetModal, setShowResetModal } = useAuth();
+  const { isPremium } = useUserTier();
   const navigate = useNavigate();
 
   const [dayIdentifier, setDayIdentifier] = useState(
@@ -191,6 +193,7 @@ function App() {
       <Navbar
         lockStatuses={lockStatuses}
         handleNavigationClick={handleNavigationClick}
+        isPremium={isPremium}
       />
       {/* routes you have access to if your not logged in */}
       <div className="page-content">
@@ -233,6 +236,7 @@ function App() {
               isLoggedIn ? (
                 <MorningRoutine
                   lockStatuses={lockStatuses}
+                  isPremium={isPremium}
                   selectedVerseId={selectedVerseId}
                   onSelectVerse={setSelectedVerseId}
                   onGratitudeFinish={() => setMorningGratitudeCompleted(true)}
