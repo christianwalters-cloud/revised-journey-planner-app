@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
 import supabase from "../../../supabase-client";
+import { clearRoutineStorage } from "../../Utils/ClearRoutineStorage";
+import { flushProgress } from "../../Utils/ProgressSync";
 
 export default function DangerSettingsZone({ isLoggedIn, user, logout }) {
-  const navigate = useNavigate();
   const [isConfirming, setIsConfirming] = useState(false);
 
   useEffect(() => {
@@ -41,22 +41,8 @@ export default function DangerSettingsZone({ isLoggedIn, user, logout }) {
     } catch (err) {
       console.error(err);
     }
-
-    const cacheKeys = [
-      "routine_dark_mode",
-      "routine_sr_mode",
-      "routine_morning_time",
-      "routine_night_time",
-      "user_anchor_intentions",
-    ];
-    const saved = cacheKeys.reduce((acc, key) => {
-      acc[key] = localStorage.getItem(key);
-      return acc;
-    }, {});
-    localStorage.clear();
-    Object.keys(saved).forEach((key) => {
-      if (saved[key] !== null) localStorage.setItem(key, saved[key]);
-    });
+    clearRoutineStorage();
+    await flushProgress();
     window.location.reload();
   };
 
@@ -73,7 +59,6 @@ export default function DangerSettingsZone({ isLoggedIn, user, logout }) {
     if (!error) {
       localStorage.clear();
       await logout();
-      navigate("/login-and-sign-up");
     } else {
       alert("Sorry, we couldn't delete your account. Please try again.");
       console.error(error);

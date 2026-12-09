@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import StrengthsStep from "../components/night-routine-components/StrengthsStep";
 import WeaknessesStep from "../components/night-routine-components/WeaknessesStep";
 import ImprovementStep from "../components/night-routine-components/ImprovementStep";
+import { saveProgress } from "../Utils/ProgressSync";
 import "../css/NightRoutine.css";
 
 export default function NightRoutine({ lockStatuses, onNightFinish }) {
@@ -33,10 +34,12 @@ export default function NightRoutine({ lockStatuses, onNightFinish }) {
 
   useEffect(() => {
     localStorage.setItem("night_strengths", JSON.stringify(strengthsList));
+     saveProgress();
   }, [strengthsList]);
 
   useEffect(() => {
     localStorage.setItem("night_weaknesses", JSON.stringify(weaknessesList));
+     saveProgress();
   }, [weaknessesList]);
 
   useEffect(() => {
@@ -44,6 +47,7 @@ export default function NightRoutine({ lockStatuses, onNightFinish }) {
       "night_improvements",
       JSON.stringify(improvementsList),
     );
+     saveProgress();
   }, [improvementsList]);
 
   useEffect(() => {

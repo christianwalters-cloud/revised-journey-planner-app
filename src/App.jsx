@@ -14,6 +14,7 @@ import LoginAndSignUp from "./pages/LoginAndSignUp";
 import "./css/App.css";
 import { calculateLockStatuses } from "./Utils/LockStatusEngine";
 import { useUserTier } from "./Utils/UseUserTier";
+import { saveProgress, clearRoutineKeys } from "./Utils/ProgressSync";
 
 function App() {
   const { isLoggedIn, showResetModal, setShowResetModal } = useAuth();
@@ -81,6 +82,7 @@ function App() {
     localStorage.setItem("routine_night_completed", nightCompleted);
     localStorage.setItem("routine_selected_verse_id", selectedVerseId);
     localStorage.setItem("routine_todos", JSON.stringify(todos));
+    saveProgress();
   }, [
     dayIdentifier,
     morningTime,
@@ -102,6 +104,7 @@ function App() {
       const todayStr = now.toLocaleDateString();
 
       if (todayStr !== localStorage.getItem("routine_day_id")) {
+        clearRoutineKeys();
         setDayIdentifier(todayStr);
         setMorningGratitudeCompleted(false);
         setMorningVerseCompleted(false);
@@ -123,6 +126,7 @@ function App() {
 
       const todayStr = now.toLocaleDateString();
       if (todayStr !== localStorage.getItem("routine_day_id")) {
+        clearRoutineKeys();
         setDayIdentifier(todayStr);
         setMorningGratitudeCompleted(false);
         setMorningVerseCompleted(false);
@@ -212,7 +216,10 @@ function App() {
             }
           />
 
-          <Route path="/login-and-sign-up" element={<LoginAndSignUp />} />
+          <Route
+            path="/login-and-sign-up"
+            element={isLoggedIn ? <Navigate to="/" /> : <LoginAndSignUp />}
+          />
           <Route
             path="/settings"
             element={

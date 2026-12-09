@@ -1,6 +1,12 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import supabase from "../../supabase-client";
 
+import {
+  loadProgress,
+  flushProgress,
+  clearRoutineKeys,
+} from "../Utils/ProgressSync";
+
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
@@ -8,13 +14,14 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const [showResetModal, setShowResetModal] = useState(false);
 
+  const [syncing, setSyncing] = useState(true);
+
   useEffect(() => {
-    // Listens for live log-ins, log-outs, or password recovery events in real time
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, session) => {
       setUser(session?.user ?? null);
-      setLoading(false); // Session resolution complete
+      setLoading(false);
 
       if (event === "PASSWORD_RECOVERY") {
         setShowResetModal(true);
@@ -23,6 +30,36 @@ export function AuthProvider({ children }) {
 
     return () => subscription.unsubscribe();
   }, []);
+
+  // Load today's progress whenever a user logs in
+  useEffect(() => {
+    if (loading) return; // wait until we know who's logged in
+
+    if (!user?.id) {
+      setSyncing(false);
+      return;
+    }
+
+    let cancelled = false;
+    setSyncing(true);
+
+    loadProgress(user.id).then((changed) => {
+      if (cancelled) return;
+
+      if (changed && !sessionStorage.getItem("progress_reloaded")) {
+        sessionStorage.setItem("progress_reloaded", "1");
+        window.location.reload();
+        return;
+      }
+
+      sessionStorage.removeItem("progress_reloaded");
+      setSyncing(false);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [loading, user?.id]);
 
   const login = async (email, password) => {
     return await supabase.auth.signInWithPassword({ email, password });
@@ -36,8 +73,11 @@ export function AuthProvider({ children }) {
     });
   };
 
-  const logout = async () => {
+    const logout = async () => {
+    await flushProgress();
+    clearRoutineKeys();
     await supabase.auth.signOut();
+    window.location.replace("/login-and-sign-up");
   };
 
   const value = {
@@ -53,7 +93,7 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider value={value}>
-      {!loading && children}
+      {!loading && !syncing && children}
     </AuthContext.Provider>
   );
 }

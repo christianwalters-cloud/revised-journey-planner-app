@@ -4,7 +4,9 @@ import { useNavigate } from "react-router-dom";
 import GratitudeStep from "../components/morning-routine-components/GratitudeStep";
 import VersesStep from "../components/morning-routine-components/VersesStep";
 import { selectableBibleVerses } from "../Utils/SelectableVerses";
+import { saveProgress } from "../Utils/ProgressSync";
 import "../css/MorningRoutine.css";
+
 
 export default function MorningRoutine({
   lockStatuses,
@@ -28,6 +30,7 @@ export default function MorningRoutine({
   useEffect(() => {
     if (customVerse) {
       localStorage.setItem("routine_custom_verse", JSON.stringify(customVerse));
+      saveProgress();
     }
   }, [customVerse]);
 
@@ -45,6 +48,7 @@ export default function MorningRoutine({
 
   useEffect(() => {
     localStorage.setItem("morning_grateful", JSON.stringify(gratitudeList));
+    saveProgress();
   }, [gratitudeList]);
 
   useEffect(() => {

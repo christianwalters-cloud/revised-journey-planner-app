@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { useNavigate } from "react-router-dom";
+import { saveProgress } from "../Utils/ProgressSync";
 import "../css/ToDoList.css";
 
 export default function ToDoList({ isReadOnly, onTodoRoutineFinish }) {
@@ -15,8 +16,9 @@ export default function ToDoList({ isReadOnly, onTodoRoutineFinish }) {
   const [inputValue, setInputValue] = useState("");
   const [srAnnouncement, setSrAnnouncement] = useState("");
 
-  useEffect(() => {
+   useEffect(() => {
     localStorage.setItem("todo_tasks_data", JSON.stringify(tasks));
+    saveProgress();
   }, [tasks]);
 
   const handleAddTask = () => {
@@ -114,7 +116,15 @@ export default function ToDoList({ isReadOnly, onTodoRoutineFinish }) {
         {srAnnouncement}
       </div>
 
-      <section className="routine-container morning">
+            <section className="routine-container morning">
+        <button
+          type="button"
+          className="back-btn"
+          onClick={() => navigate("/morning-routine")}
+        >
+          <span aria-hidden="true">← </span>Back to Morning Routine
+        </button>
+
         <h1 className="todo-centered-header">
           Daily To-Do List{" "}
           <span aria-hidden="true">
