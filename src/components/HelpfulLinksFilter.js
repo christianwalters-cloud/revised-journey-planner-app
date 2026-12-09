@@ -1,14 +1,61 @@
 export const CRISIS_LINKS =
-   // 1. IMMEDIATE CRISIS & SUICIDAL THOUGHTS (Prioritize in code)
-    {
-        keywords: ["suicide", "suicidal", "kill myself", "end it", "don't want to live", "self harm", "hurt myself"],
-        links: [
-        { name: "Samaritans (UK) - Call 116 123 (Free, 24/7)", url: "https://samaritans.org" },
-        { name: "Shout Crisis Text Line (UK) - Text 'SHOUT' to 85258", url: "https://giveusashout.org" },
-        { name: "NHS Urgent Mental Health Services (Call 111 or 999 or go to A&E now)", url: "https://www.nhs.uk/nhs-services/mental-health-services/where-to-get-urgent-help-for-mental-health/" },
-        { name: "International Crisis Hotlines (Find A Helpline)", url: "https://findahelpline.com" }
-        ]
-    };
+  // 1. IMMEDIATE CRISIS & SUICIDAL THOUGHTS (Prioritize in code)
+  {
+    keywords: [
+      // Suicide & variations/typos
+      "suicide",
+      "suicidal",
+      "sucide",
+      "suicde",
+      "suiside",
+      "suicidle",
+      "suicidial",
+      // Self-harm & spacing/hyphen variations
+      "self harm",
+      "self-harm",
+      "selfharm",
+      "self hram",
+      "hurt myself",
+      "hurting myself",
+      "cut myself",
+      "cutting myself",
+      // Intent phrases & missing apostrophes
+      "kill myself",
+      "kil myself",
+      "kll myself",
+      "end it",
+      "end it all",
+      "end my life",
+      "take my life",
+      "don't want to live",
+      "dont want to live",
+      "do not want to live",
+      "don't wanna live",
+      "dont wanna live",
+      "want to die",
+      "wanna die",
+      "better off dead",
+    ],
+    links: [
+      {
+        name: "Samaritans (UK) - Call 116 123 (Free, 24/7)",
+        url: "https://samaritans.org",
+      },
+      {
+        name: "Shout Crisis Text Line (UK) - Text 'SHOUT' to 85258",
+        url: "https://giveusashout.org",
+      },
+      {
+        name: "NHS Urgent Mental Health Services (Call 111 or 999 or go to A&E now)",
+        url: "https://www.nhs.uk",
+      },
+      {
+        name: "International Crisis Hotlines (Find A Helpline)",
+        url: "https://findahelpline.com",
+      },
+    ],
+  };
+
 
 const HELPFUL_LINKS_LIBRARY = [
     // 2. GENERAL ANXIETY & OVERTHINKING (Your original category 1)

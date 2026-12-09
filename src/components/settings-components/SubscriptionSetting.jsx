@@ -5,27 +5,27 @@ const SUBSCRIPTION_PLANS = [
   {
     id: "monthly",
     name: "Monthly Plan",
-    lookupKey: "journey_premium_monthly", // must match the lookup key in Stripe
+    lookupKey: "journey_premium_monthly",
     priceLabel: "£4.99 / month",
     description: "Billed monthly. Cancel anytime.",
   },
   {
     id: "yearly",
     name: "Yearly Plan",
-    lookupKey: "journey_premium_yearly", // must match the lookup key in Stripe
+    lookupKey: "journey_premium_yearly",
     priceLabel: "£39.99 / year",
     description: "Billed annually. Save over 4 months.",
   },
 ];
 
 export default function SubscriptionSettings({ user, billingMessage }) {
-
-
   const [tier, setTier] = useState("free");
+  const [billingInterval, setBillingInterval] = useState(null);
   const [processingPlanId, setProcessingPlanId] = useState(null);
+  const [isOpeningPortal, setIsOpeningPortal] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [status, setStatus] = useState(null);
-const [cancelAt, setCancelAt] = useState(null);
+  const [cancelAt, setCancelAt] = useState(null);
 
   useEffect(() => {
     if (!user) return;
@@ -33,9 +33,8 @@ const [cancelAt, setCancelAt] = useState(null);
     async function fetchTier() {
       const { data, error } = await supabase
         .from("profiles")
-        .select("user_tier, subscription_status, cancel_at")
+        .select("user_tier, billing_interval, subscription_status, cancel_at")
         .eq("id", user.id)
-
         .single();
 
       if (error) {
@@ -43,11 +42,35 @@ const [cancelAt, setCancelAt] = useState(null);
         return;
       }
       setTier(data.user_tier);
+      setBillingInterval(data.billing_interval);
       setStatus(data.subscription_status);
       setCancelAt(data.cancel_at);
     }
 
     fetchTier();
+
+    const channel = supabase
+      .channel(`sub-settings-${user.id}-${crypto.randomUUID()}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "profiles",
+          filter: `id=eq.${user.id}`,
+        },
+        (payload) => {
+          setTier(payload.new.user_tier);
+          setBillingInterval(payload.new.billing_interval);
+          setStatus(payload.new.subscription_status);
+          setCancelAt(payload.new.cancel_at);
+        },
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, [user]);
 
   async function handlePlanCheckout(plan) {
@@ -81,23 +104,37 @@ const [cancelAt, setCancelAt] = useState(null);
     }
   }
 
-  const tierLabel = tier.charAt(0).toUpperCase() + tier.slice(1);
+  const intervalLabel =
+    billingInterval === "year"
+      ? " (Yearly)"
+      : billingInterval === "month"
+        ? " (Monthly)"
+        : "";
+
+  const tierLabel =
+    tier.charAt(0).toUpperCase() +
+    tier.slice(1) +
+    (tier === "premium" ? intervalLabel : "");
 
   async function handleManageSubscription() {
+    setIsOpeningPortal(true);
+    setErrorMessage("");
+
     const { data, error } = await supabase.functions.invoke(
       "create-portal-session",
     );
     if (error || !data?.url) {
       console.error("Portal error:", error);
       setErrorMessage("Couldn't open subscription settings. Please try again.");
+      setIsOpeningPortal(false);
       return;
     }
     window.location.href = data.url;
   }
 
   return (
-       <li className="subscription-settings" id="subscription">
-            <div className="subscription-status">
+    <li className="subscription-settings" id="subscription">
+      <div className="subscription-status">
         <h2 className="subscription-status__title">Subscription</h2>
         {billingMessage && (
           <p className="reset-notice" role="status">
@@ -109,15 +146,24 @@ const [cancelAt, setCancelAt] = useState(null);
           Your plan: <strong>{tierLabel}</strong>
         </p>
 
+        {tier === "premium" && status === "past_due" && (
+          <p className="auth-error-banner" role="alert">
+            Your latest renewal payment failed. Please update your payment
+            method in Edit Subscription to keep Premium access.
+          </p>
+        )}
+
         {tier === "premium" && cancelAt && (
           <p className="subscription-status__detail">
-            Cancelled. Premium until {new Date(cancelAt).toLocaleDateString("en-GB")}
+            Cancelled. Premium until{" "}
+            {new Date(cancelAt).toLocaleDateString("en-GB")}
           </p>
         )}
 
         {tier === "free" && status === "canceled" && (
           <p className="subscription-status__detail">
-            Your subscription has been cancelled. You can resubscribe any time below.
+            Your subscription has been cancelled. You can resubscribe any time
+            below.
           </p>
         )}
 
@@ -125,9 +171,10 @@ const [cancelAt, setCancelAt] = useState(null);
           <button
             type="button"
             className="master-clear-btn"
+            disabled={isOpeningPortal}
             onClick={handleManageSubscription}
           >
-            Edit Subscription
+            {isOpeningPortal ? "Opening..." : "Edit Subscription"}
           </button>
         )}
       </div>

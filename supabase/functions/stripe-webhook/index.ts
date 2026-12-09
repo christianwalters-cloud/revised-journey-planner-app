@@ -6,7 +6,7 @@ const cryptoProvider = Stripe.createSubtleCryptoProvider();
 
 const supabase = createClient(
   Deno.env.get("SUPABASE_URL")!,
-  Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+  Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
 );
 
 Deno.serve(async (req) => {
@@ -20,7 +20,7 @@ Deno.serve(async (req) => {
       signature!,
       Deno.env.get("STRIPE_WEBHOOK_SECRET")!,
       undefined,
-      cryptoProvider
+      cryptoProvider,
     );
   } catch (err) {
     console.error("Signature check failed:", (err as Error).message);
@@ -35,47 +35,80 @@ Deno.serve(async (req) => {
       const isPendingCancel =
         subscription.cancel_at_period_end || subscription.cancel_at !== null;
 
-          if (event.type === "customer.subscription.updated" && isPendingCancel) {
+      if (event.type === "customer.subscription.updated" && isPendingCancel) {
         try {
-          const charges = await stripe.charges.list({
-            customer: subscription.customer as string,
-            limit: 1,
-          });
-          const lastCharge = charges.data[0];
-          const fourteenDays = 14 * 24 * 60 * 60;
-          const now = Math.floor(Date.now() / 1000);
+          const latestInvoiceId =
+            typeof subscription.latest_invoice === "string"
+              ? subscription.latest_invoice
+              : subscription.latest_invoice?.id;
 
-          if (lastCharge && lastCharge.paid && !lastCharge.refunded && now - lastCharge.created <= fourteenDays) {
-            await stripe.refunds.create(
-              { charge: lastCharge.id },
-              { idempotencyKey: `refund-${lastCharge.id}` },
-            );
+          if (latestInvoiceId) {
+            const invoice = await stripe.invoices.retrieve(latestInvoiceId);
+            const chargeId =
+              typeof invoice.charge === "string"
+                ? invoice.charge
+                : invoice.charge?.id;
 
-            try {
-              await stripe.subscriptions.cancel(subscription.id, {
-                cancellation_details: { comment: "Cancelled within 14-day refund window" },
-              });
-            } catch (err) {
-              if ((err as Stripe.errors.StripeError).code !== "resource_missing") throw err;
+            if (chargeId) {
+              const charge = await stripe.charges.retrieve(chargeId);
+              const fourteenDays = 14 * 24 * 60 * 60;
+              const now = Math.floor(Date.now() / 1000);
+
+              if (
+                charge.paid &&
+                !charge.refunded &&
+                now - charge.created <= fourteenDays
+              ) {
+                try {
+                  await stripe.refunds.create(
+                    { charge: charge.id },
+                    { idempotencyKey: `refund-${charge.id}` },
+                  );
+                } catch (err) {
+                  const code = (err as Stripe.errors.StripeError).code;
+                  if (code !== "charge_already_refunded") throw err;
+                }
+
+                try {
+                  await stripe.subscriptions.cancel(subscription.id, {
+                    cancellation_details: {
+                      comment: "Cancelled within 14-day refund window",
+                    },
+                  });
+                } catch (err) {
+                  const code = (err as Stripe.errors.StripeError).code;
+                  if (code !== "resource_missing") throw err;
+                }
+
+                break;
+              }
             }
-
-            break;
           }
         } catch (err) {
           console.error("Refund failed:", err);
           break;
         }
       }
-    const latest = await stripe.subscriptions.retrieve(subscription.id);
-    const isActive = latest.status === "active" || latest.status === "trialing";
 
-    const endsAt = latest.cancel_at
-  ?? (latest.cancel_at_period_end ? latest.items.data[0].current_period_end : null);
+      const latest = await stripe.subscriptions.retrieve(subscription.id);
+      const isActive =
+        latest.status === "active" ||
+        latest.status === "trialing" ||
+        latest.status === "past_due";
+
+      const interval = latest.items.data[0]?.price?.recurring?.interval ?? null;
+
+      const endsAt =
+        latest.cancel_at ??
+        (latest.cancel_at_period_end
+          ? latest.items.data[0].current_period_end
+          : null);
 
       const { error } = await supabase
         .from("profiles")
         .update({
           user_tier: isActive ? "premium" : "free",
+          billing_interval: isActive ? interval : null,
           subscription_status: latest.status,
           cancel_at: endsAt ? new Date(endsAt * 1000).toISOString() : null,
         })

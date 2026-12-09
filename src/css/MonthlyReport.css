@@ -189,18 +189,19 @@
 .bulb-tip{
   font-size: 1.25rem;
 }
-.spiral-label{
-color: #ef4444;
-font-Size: 0.8rem;
-font-Weight: bold;
-text-Transform: uppercase;
+
+.spiral-label {
+  color: #ef4444;
+  font-size: 0.8rem;
+  font-weight: bold;
+  text-transform: uppercase;
 }
 
-.spiral-thought{
-color: var(--text-main);
-font-Size: 0.8rem;
-font-Weight: bold;
-text-Transform: uppercase;
+.spiral-thought {
+  color: var(--text-main);
+  font-size: 0.8rem;
+  font-weight: bold;
+  text-transform: uppercase;
 }
 
 /*detailed report history log*/

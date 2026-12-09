@@ -1,12 +1,11 @@
 import supabase from "../../supabase-client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import GratitudeStep from "../components/morning-routine-components/GratitudeStep";
 import VersesStep from "../components/morning-routine-components/VersesStep";
 import { selectableBibleVerses } from "../Utils/SelectableVerses";
 import { saveProgress } from "../Utils/ProgressSync";
 import "../css/MorningRoutine.css";
-
 
 export default function MorningRoutine({
   lockStatuses,
@@ -20,8 +19,13 @@ export default function MorningRoutine({
 
   const isMorningDone = lockStatuses?.morning === "done";
   const [isWaitingForUnlock, setIsWaitingForUnlock] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  //Bible verses
+  const prevIsMorningDone = useRef(isMorningDone);
+  // A ref updates instantly, so a fast double-click can't slip through
+  const isSubmittingRef = useRef(false);
+
+  // Bible verses
   const [customVerse, setCustomVerse] = useState(() => {
     const saved = localStorage.getItem("routine_custom_verse");
     return saved ? JSON.parse(saved) : null;
@@ -30,8 +34,10 @@ export default function MorningRoutine({
   useEffect(() => {
     if (customVerse) {
       localStorage.setItem("routine_custom_verse", JSON.stringify(customVerse));
-      saveProgress();
+    } else {
+      localStorage.removeItem("routine_custom_verse");
     }
+    saveProgress();
   }, [customVerse]);
 
   // Accessibility announcement context engine
@@ -46,6 +52,16 @@ export default function MorningRoutine({
     isMorningDone ? "verses" : "gratitude",
   );
 
+  // Only reset when a completed routine gets unlocked (midnight reset or Daily Do-Over)
+  useEffect(() => {
+    if (prevIsMorningDone.current && !isMorningDone) {
+      setGratitudeList([]);
+      setCustomVerse(null);
+      setCurrentStep("gratitude");
+    }
+    prevIsMorningDone.current = isMorningDone;
+  }, [isMorningDone]);
+
   useEffect(() => {
     localStorage.setItem("morning_grateful", JSON.stringify(gratitudeList));
     saveProgress();
@@ -57,13 +73,6 @@ export default function MorningRoutine({
       navigate("/todo");
     }
   }, [lockStatuses?.todo, isWaitingForUnlock, navigate]);
-
-  useEffect(() => {
-    if (!isMorningDone && selectedVerseId === "") {
-      setGratitudeList([]);
-      setCurrentStep("gratitude");
-    }
-  }, [isMorningDone, selectedVerseId]);
 
   const targetVerseObj =
     selectedVerseId === "custom"
@@ -99,12 +108,37 @@ export default function MorningRoutine({
     setSrAnnouncement("Cleared your selected focus verse.");
   };
 
-  const handleNextStep = async () => {
+  // Step 1 -> Step 2: stays unlocked locally, no Supabase call yet
+  const handleNextStep = () => {
     if (onGratitudeFinish) onGratitudeFinish();
     setCurrentStep("verses");
     setSrAnnouncement("Moved to step 2 of 2: Focus Verse Selection Form.");
+  };
 
-    if (!isMorningDone && gratitudeList.length > 0) {
+  const handleBackStep = () => {
+    setCurrentStep("gratitude");
+    setSrAnnouncement("Returned to step 1 of 2: Daily Gratitude List.");
+  };
+
+  // Finalising: batch sends to Supabase once, then locks & navigates
+  const handleFinishRoutine = async () => {
+    if (isMorningDone) {
+      navigate("/todo");
+      return;
+    }
+
+    if (!selectedVerseId) {
+      setSrAnnouncement(
+        "Error: Please select a focus verse first before completing the routine.",
+      );
+      return alert("Please select a focus verse first.");
+    }
+
+    if (isSubmittingRef.current) return;
+    isSubmittingRef.current = true;
+    setIsSubmitting(true);
+
+    if (gratitudeList.length > 0) {
       const rowsToInsert = gratitudeList.map((text) => ({
         win_text: text,
         source: "morning_gratitude",
@@ -116,38 +150,25 @@ export default function MorningRoutine({
           "❌ Failed to log gratitude array to Supabase:",
           error.message,
         );
-      } else {
-        console.log("🚀 Batch gratitude successfully saved to cloud database.");
-      }
-    }
-  };
-
-  const handleBackStep = () => {
-    setCurrentStep("gratitude");
-    setSrAnnouncement("Returned to step 1 of 2: Daily Gratitude List.");
-  };
-
-  const handleFinishRoutine = () => {
-    if (isMorningDone) {
-      navigate("/todo");
-    } else {
-      if (!selectedVerseId) {
-        setSrAnnouncement(
-          "Error: Please select a focus verse first before completing the routine.",
+        isSubmittingRef.current = false;
+        setIsSubmitting(false);
+        return alert(
+          "Could not save your morning routine to the cloud. Please try again.",
         );
-        return alert("Please select a focus verse first.");
       }
-      setIsWaitingForUnlock(true);
-      if (onVerseFinish) onVerseFinish();
-      setSrAnnouncement(
-        "Morning routine completed successfully. Redirecting to To Do List.",
-      );
     }
+
+    isSubmittingRef.current = false;
+    setIsSubmitting(false);
+    setIsWaitingForUnlock(true);
+    if (onVerseFinish) onVerseFinish();
+    setSrAnnouncement(
+      "Morning routine completed successfully. Redirecting to To Do List.",
+    );
   };
 
   return (
     <main className="page-layout-wrapper">
-      {/* Central live announcer to safely handle background updates */}
       <div className="sr-only" aria-live="assertive" aria-atomic="true">
         {srAnnouncement}
       </div>
@@ -167,6 +188,7 @@ export default function MorningRoutine({
           <VersesStep
             isReadOnly={isMorningDone}
             isPremium={isPremium}
+            isSubmitting={isSubmitting}
             list={verseListArray}
             onSelect={handleSelectVerse}
             onDelete={handleDeleteVerse}

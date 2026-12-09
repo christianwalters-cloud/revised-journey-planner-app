@@ -2,6 +2,7 @@ import { useState } from "react";
 
 function ImprovementStep({
   isReadOnly,
+  isSubmitting = false,
   list = [],
   onAdd,
   onDelete,
@@ -14,6 +15,7 @@ function ImprovementStep({
   const isLimitReached = list.length >= MAX_ITEMS;
 
   const canProceed = isReadOnly || isLimitReached;
+  const isButtonActive = canProceed && !isSubmitting;
 
   const addToImprovementList = () => {
     const trimmed = input.trim();
@@ -84,6 +86,7 @@ function ImprovementStep({
             }
             disabled={isLimitReached}
           />
+
           <button
             type="button"
             onClick={addToImprovementList}
@@ -123,15 +126,19 @@ function ImprovementStep({
         className="next-step-btn"
         type="button"
         onClick={onNext}
-        disabled={!canProceed}
+        disabled={!isButtonActive}
         style={{
-          opacity: canProceed ? 1 : 0.5,
-          cursor: canProceed ? "pointer" : "not-allowed",
+          opacity: isButtonActive ? 1 : 0.5,
+          cursor: isButtonActive ? "pointer" : "not-allowed",
           display: "block",
           margin: "1.5rem auto 0 auto",
         }}
       >
-        {isReadOnly ? "Good work today! →" : "Finish for the day ✔"}
+        {isSubmitting
+          ? "Saving..."
+          : isReadOnly
+            ? "Good work today! →"
+            : "Finish for the day ✔"}
       </button>
     </div>
   );

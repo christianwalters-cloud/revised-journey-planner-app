@@ -25,7 +25,7 @@ export default function SystemOverloadCard({ pressureSpirals }) {
           >
             <div>
               <small>
-              <span className="spiral-label">What felt too heavy:</span>
+              <span className="spiral-label">What felt too heavy: </span>
               <span className="spiral-thought"> "{spiral.raw_thought}"</span>
               </small>
             </div>

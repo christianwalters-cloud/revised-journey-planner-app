@@ -35,9 +35,9 @@ export default function PressureCheckStep({ onReset, links = [], isCrisis = fals
 
       <div className="validation-blurb-alert">
         <p>
-          💡 <strong>Compassion Validation:</strong> Feeling this way isn't evidence, of being 
+          💡 <strong>Compassion Validation:</strong> Feeling this way isn't evidence of being 
           a failure it's your body working overtime and your reaction is valid. These are tools 
-          to try not a checklist to complete. Each one of them is to build skills over time and
+          to try, not a checklist to complete. Each one of them is to build skills over time and
           not managing to use them every time isn't a form of failure. It's all a part of learning. 
         </p>
       </div>

@@ -10,6 +10,7 @@ const ROUTINE_CATEGORIES = [
 export default function VersesStep({
   isReadOnly,
   isPremium,
+  isSubmitting,
   list = [],
   onSelect,
   onDelete,
@@ -203,17 +204,18 @@ export default function VersesStep({
 
       <div className="center-btn-wrapper">
         {!isReadOnly ? (
-          <button
+                   <button
             className="complete-btn"
             type="button"
             onClick={onFinish}
-            disabled={!isVerseChosen}
+            disabled={!isVerseChosen || isSubmitting}
             style={{
-              opacity: isVerseChosen ? 1 : 0.5,
-              cursor: isVerseChosen ? "pointer" : "not-allowed",
+              opacity: isVerseChosen && !isSubmitting ? 1 : 0.5,
+              cursor: isVerseChosen && !isSubmitting ? "pointer" : "not-allowed",
             }}
           >
-            Finish & Log Routine <span aria-hidden="true">✔</span>
+            {isSubmitting ? "Saving..." : "Finish & Log Routine"}{" "}
+            <span aria-hidden="true">✔</span>
           </button>
         ) : (
           <button
