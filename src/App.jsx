@@ -16,14 +16,27 @@ import { calculateLockStatuses } from "./Utils/LockStatusEngine";
 import { useUserTier } from "./Utils/UseUserTier";
 import { saveProgress, clearRoutineKeys } from "./Utils/ProgressSync";
 
+const getTodayKey = () => new Date().toLocaleDateString("en-CA");
+
+const ensureCurrentDayStorage = () => {
+  const today = getTodayKey();
+  const savedDate = localStorage.getItem("routine_day_id");
+  if (savedDate && savedDate !== today) {
+    clearRoutineKeys();
+  }
+  localStorage.setItem("routine_day_id", today);
+};
+
+// Run synchronously before App() reads localStorage into useState
+ensureCurrentDayStorage();
+
 function App() {
   const { isLoggedIn, showResetModal, setShowResetModal } = useAuth();
   const { isPremium } = useUserTier();
   const navigate = useNavigate();
 
   const [dayIdentifier, setDayIdentifier] = useState(
-    () =>
-      localStorage.getItem("routine_day_id") || new Date().toLocaleDateString(),
+    () => localStorage.getItem("routine_day_id") || getTodayKey(),
   );
 
   //initial settings on launch
@@ -56,9 +69,7 @@ function App() {
   const [selectedVerseId, setSelectedVerseId] = useState(
     () => localStorage.getItem("routine_selected_verse_id") || "",
   );
-  const [todos, setTodos] = useState(
-    () => JSON.parse(localStorage.getItem("routine_todos")) || [],
-  );
+ 
 
   const [currentTime, setCurrentTime] = useState(() => {
     const now = new Date();
@@ -81,7 +92,6 @@ function App() {
     localStorage.setItem("routine_todo_completed", todoCompleted);
     localStorage.setItem("routine_night_completed", nightCompleted);
     localStorage.setItem("routine_selected_verse_id", selectedVerseId);
-    localStorage.setItem("routine_todos", JSON.stringify(todos));
     saveProgress();
   }, [
     dayIdentifier,
@@ -94,51 +104,32 @@ function App() {
     todoCompleted,
     nightCompleted,
     selectedVerseId,
-    todos,
   ]);
 
-  // find the time and do a reset if todays date does not match local storage
+  // Reset daily progress automatically if the clock crosses midnight while the tab stays open
   useEffect(() => {
-    const checkDateImmediate = () => {
+    const checkDate = () => {
       const now = new Date();
-      const todayStr = now.toLocaleDateString();
+      setCurrentTime({ hour: now.getHours(), minute: now.getMinutes() });
 
+      const todayStr = getTodayKey();
       if (todayStr !== localStorage.getItem("routine_day_id")) {
         clearRoutineKeys();
+        localStorage.setItem("routine_day_id", todayStr);
         setDayIdentifier(todayStr);
         setMorningGratitudeCompleted(false);
         setMorningVerseCompleted(false);
         setTodoCompleted(false);
         setNightCompleted(false);
         setSelectedVerseId("");
-        setTodos([]);
         setSrAnnouncement(
           "A new day has started. Daily routine progress tracking has reset.",
         );
       }
     };
 
-    checkDateImmediate();
-
-    const timer = setInterval(() => {
-      const now = new Date();
-      setCurrentTime({ hour: now.getHours(), minute: now.getMinutes() });
-
-      const todayStr = now.toLocaleDateString();
-      if (todayStr !== localStorage.getItem("routine_day_id")) {
-        clearRoutineKeys();
-        setDayIdentifier(todayStr);
-        setMorningGratitudeCompleted(false);
-        setMorningVerseCompleted(false);
-        setTodoCompleted(false);
-        setNightCompleted(false);
-        setSelectedVerseId("");
-        setTodos([]);
-        setSrAnnouncement(
-          "A new day has started. Daily routine progress tracking has reset.",
-        );
-      }
-    }, 60000);
+    checkDate();
+    const timer = setInterval(checkDate, 60000);
     return () => clearInterval(timer);
   }, []);
 

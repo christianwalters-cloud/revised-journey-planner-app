@@ -74,7 +74,7 @@ export async function loadProgress(userId) {
 
   if (data) {
     clearRoutineKeys();
-    localStorage.setItem("routine_day_id", new Date().toLocaleDateString());
+    localStorage.setItem("routine_day_id", todayKey());
     Object.entries(data.state).forEach(([key, value]) => {
       localStorage.setItem(key, value);
     });
