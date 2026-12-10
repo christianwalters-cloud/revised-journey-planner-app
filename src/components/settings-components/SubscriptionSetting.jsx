@@ -21,6 +21,7 @@ const SUBSCRIPTION_PLANS = [
 export default function SubscriptionSettings({ user, billingMessage }) {
   const [tier, setTier] = useState("free");
   const [billingInterval, setBillingInterval] = useState(null);
+  const [hasUsedCoolingOffRefund, setHasUsedCoolingOffRefund] = useState(false);
   const [processingPlanId, setProcessingPlanId] = useState(null);
   const [isOpeningPortal, setIsOpeningPortal] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -33,7 +34,9 @@ export default function SubscriptionSettings({ user, billingMessage }) {
     async function fetchTier() {
       const { data, error } = await supabase
         .from("profiles")
-        .select("user_tier, billing_interval, subscription_status, cancel_at")
+        .select(
+          "user_tier, billing_interval, subscription_status, cancel_at, has_used_cooling_off_refund",
+        )
         .eq("id", user.id)
         .single();
 
@@ -45,6 +48,7 @@ export default function SubscriptionSettings({ user, billingMessage }) {
       setBillingInterval(data.billing_interval);
       setStatus(data.subscription_status);
       setCancelAt(data.cancel_at);
+      setHasUsedCoolingOffRefund(!!data.has_used_cooling_off_refund);
     }
 
     fetchTier();
@@ -64,6 +68,7 @@ export default function SubscriptionSettings({ user, billingMessage }) {
           setBillingInterval(payload.new.billing_interval);
           setStatus(payload.new.subscription_status);
           setCancelAt(payload.new.cancel_at);
+          setHasUsedCoolingOffRefund(!!payload.new.has_used_cooling_off_refund);
         },
       )
       .subscribe();
@@ -162,8 +167,16 @@ export default function SubscriptionSettings({ user, billingMessage }) {
 
         {tier === "free" && status === "canceled" && (
           <p className="subscription-status__detail">
-            Your subscription has been cancelled. You can resubscribe any time
+            Your subscription has been cancelled. You can resubscribe anytime
             below.
+          </p>
+        )}
+
+        {tier === "free" && hasUsedCoolingOffRefund && (
+          <p className="subscription-status__detail">
+            Note: Your account has already used its one-time 14-day cooling-off
+            refund. Future subscriptions can still be cancelled anytime before
+            renewal.
           </p>
         )}
 

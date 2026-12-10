@@ -35,62 +35,79 @@ Deno.serve(async (req) => {
       const isPendingCancel =
         subscription.cancel_at_period_end || subscription.cancel_at !== null;
 
+      // Handle 14-day cooling-off period refund (First cancellation only)
       if (event.type === "customer.subscription.updated" && isPendingCancel) {
         try {
-          const latestInvoiceId =
-            typeof subscription.latest_invoice === "string"
-              ? subscription.latest_invoice
-              : subscription.latest_invoice?.id;
+          const { data: profile } = await supabase
+            .from("profiles")
+            .select("has_used_cooling_off_refund")
+            .eq("stripe_customer_id", subscription.customer as string)
+            .maybeSingle();
 
-          if (latestInvoiceId) {
-            const invoice = await stripe.invoices.retrieve(latestInvoiceId);
-            const chargeId =
-              typeof invoice.charge === "string"
-                ? invoice.charge
-                : invoice.charge?.id;
+          if (profile && !profile.has_used_cooling_off_refund) {
+            const latestInvoiceId =
+              typeof subscription.latest_invoice === "string"
+                ? subscription.latest_invoice
+                : subscription.latest_invoice?.id;
 
-            if (chargeId) {
-              const charge = await stripe.charges.retrieve(chargeId);
-              const fourteenDays = 14 * 24 * 60 * 60;
-              const now = Math.floor(Date.now() / 1000);
+            const charges = await stripe.charges.list({
+              customer: subscription.customer as string,
+              limit: 5,
+            });
 
-              if (
-                charge.paid &&
-                !charge.refunded &&
-                now - charge.created <= fourteenDays
-              ) {
+            const charge =
+              charges.data.find(
+                (c) => c.paid && (!latestInvoiceId || c.invoice === latestInvoiceId),
+              ) ?? charges.data.find((c) => c.paid);
+
+            const fourteenDays = 14 * 24 * 60 * 60;
+            let now = Math.floor(Date.now() / 1000);
+            const customer = await stripe.customers.retrieve(subscription.customer as string);
+            if (!customer.deleted && customer.test_clock) {
+              const clockId =
+                typeof customer.test_clock === "string" ? customer.test_clock : customer.test_clock.id;
+              const clock = await stripe.testHelpers.testClocks.retrieve(clockId);
+              now = clock.frozen_time;
+            }
+
+            if (
+              charge &&
+              charge.paid &&
+              !charge.refunded &&
+              now - charge.created <= fourteenDays
+            ) {
+              try {
+                await stripe.refunds.create(
+                  { charge: charge.id },
+                  { idempotencyKey: `refund-${charge.id}` },
+                );
+              } catch (err) {
+                const code = (err as Stripe.errors.StripeError).code;
+                if (code !== "charge_already_refunded") throw err;
+              }
+
+              await supabase
+                .from("profiles")
+                .update({ has_used_cooling_off_refund: true })
+                .eq("stripe_customer_id", subscription.customer as string);
                 try {
-                  await stripe.refunds.create(
-                    { charge: charge.id },
-                    { idempotencyKey: `refund-${charge.id}` },
-                  );
-                } catch (err) {
-                  const code = (err as Stripe.errors.StripeError).code;
-                  if (code !== "charge_already_refunded") throw err;
-                }
-
-                try {
-                  await stripe.subscriptions.cancel(subscription.id, {
-                    cancellation_details: {
-                      comment: "Cancelled within 14-day refund window",
-                    },
-                  });
+                  await stripe.subscriptions.cancel(subscription.id);
                 } catch (err) {
                   const code = (err as Stripe.errors.StripeError).code;
                   if (code !== "resource_missing") throw err;
                 }
 
-                break;
-              }
+              break; // Stop here for the cooling-off drop-to-free flow
             }
           }
         } catch (err) {
-          console.error("Refund failed:", err);
-          break;
+          console.error("Refund check failed:", err);
         }
       }
 
+      // Fetch the latest state to accurately determine access
       const latest = await stripe.subscriptions.retrieve(subscription.id);
+      
       const isActive =
         latest.status === "active" ||
         latest.status === "trialing" ||
@@ -103,12 +120,15 @@ Deno.serve(async (req) => {
         (latest.cancel_at_period_end
           ? latest.items.data[0].current_period_end
           : null);
+      
+      // pending cancels stay active until period ends
+     const shouldHaveAccess = isActive;
 
       const { error } = await supabase
         .from("profiles")
         .update({
-          user_tier: isActive ? "premium" : "free",
-          billing_interval: isActive ? interval : null,
+          user_tier: shouldHaveAccess ? "premium" : "free",
+          billing_interval: shouldHaveAccess ? interval : null,
           subscription_status: latest.status,
           cancel_at: endsAt ? new Date(endsAt * 1000).toISOString() : null,
         })
@@ -119,6 +139,7 @@ Deno.serve(async (req) => {
         console.error("Profile update failed:", error);
         return new Response("Database error", { status: 500 });
       }
+
       break;
     }
   }
